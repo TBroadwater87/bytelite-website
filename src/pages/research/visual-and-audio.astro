@@ -21,6 +21,15 @@ const provenCapabilities = establishedCapabilitiesFor('visual-and-audio');
 >
   <PageIntro eyebrow="Research program" heading="Visual and audio information." lede={program.pitch} art={{ classification: 'Conceptual illustration', src: '/art/vision-pixel-structure.webp', alt: 'A pixel grid of a sunset, with one area enlarged and its colour contours mapped.', width: 1672, height: 941, caption: 'An impression of pixel-level structure. It is not measured engine output.' }} />
 
+  <section class="section" id="vision-reproduction" aria-labelledby="vision-reproduction-heading">
+    <div class="wrap">
+      <p class="eyebrow">Separate engineering reproduction · December 2026</p>
+      <h2 id="vision-reproduction-heading">Measuring image structure reproducibly.</h2>
+      <p>A separate engineering review reproduced the recorded results from a sweep of all 65,536 possible 4 × 4 black-and-white images. It covered specific calculations on small synthetic inputs. This was not an outside audit or a test of general object recognition.</p>
+      <p>A second engineering check compared Vision against a separately implemented reference on 48,492 test runs, with no disagreements on the scored cases. Tested grayscale shapes kept the same identifier when translated to new positions. This does not claim identity across reflections, or recognition of objects in photographs.</p>
+      <p>Newer preliminary experiments distinguished some image pairs that the specific comparison methods under test treated as identical. The next milestone is to test unfamiliar images and look-alikes and connect the observations to a traceable answer or an explicit statement that the evidence is insufficient.</p>
+    </div>
+  </section>
   <section class="section" aria-labelledby="proven-heading">
     <div class="wrap">
       <div class="section-heading">

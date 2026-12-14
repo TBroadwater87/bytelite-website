@@ -25,13 +25,13 @@ import { COMPANY_NAME, COMPANY_LOCATION } from '../data/company';
         designed to answer only from knowledge it can trace.
       </p>
       <div class="button-row">
-        <a class="button button-primary" href="#proven">See the internal results</a>
+        <a class="button button-primary" href="#proven">See the research evidence</a>
         <a class="button button-secondary" href="/research/milestones">Track every milestone</a>
       </div>
       </div>
       <ArtFigure image={{ classification: 'Conceptual illustration', src: '/art/home-information-flow.webp', alt: 'Ribbons of blue light flowing through a transparent lattice of glass panels.', width: 1672, height: 941, caption: 'An impression of ordered information. It is not a working system.', loadsAboveTheFold: true }} />
       <p class="hero-status">
-        Evidence to date is internal. Nothing has been independently verified. No product is on sale,
+        The evidence below distinguishes in-house checks from a separate engineering reproduction. No product is on sale,
         and checkout is switched off. <a href="/validation">How we label evidence</a>
       </p>
     </div>
@@ -44,6 +44,11 @@ import { COMPANY_NAME, COMPANY_LOCATION } from '../data/company';
         <h2 id="proven-heading">Tested internally, and what is still design.</h2>
         <p class="lede">Measured results from our own automated test runs. Each figure says exactly what it covers.</p>
       </div>
+      <aside aria-labelledby="vision-reproduction-heading">
+        <h3 id="vision-reproduction-heading">Vision: 65,536 small images, reproduced</h3>
+        <p>A separate engineering review reproduced the recorded results for a sweep of every possible 4 × 4 black-and-white image. The result covers the calculations on synthetic inputs, not real-world object recognition.</p>
+        <p><a href="/research/visual-and-audio#vision-reproduction">Read the scope and next test</a></p>
+      </aside>
       <ul class="proof-grid">
         {HOME_PAGE_CAPABILITIES.map((capability) => <ProofTile capability={capability} />)}
       </ul>
@@ -79,6 +84,11 @@ import { COMPANY_NAME, COMPANY_LOCATION } from '../data/company';
         <a class="text-link" href="/products">All products &rarr;</a>
       </div>
       <ul class="product-list">
+        <li><div class="product-tile">
+          <span class="product-name">ByteLite Celestial</span>
+          <span class="product-line">An Android tarot experience in development, with two original illustrated decks.</span>
+          <span class="status-badge tone-neutral">Not on sale</span>
+        </div></li>
         {CONSUMER_PRODUCTS.map((product) => (
           <li>
             <a class="product-tile" href={product.href}>

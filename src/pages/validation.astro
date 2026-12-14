@@ -18,7 +18,7 @@ const EVALUATION_REQUIREMENTS = [
 
 <Layout
   title={`Validation | ${COMPANY_NAME}`}
-  description="How ByteLite LLC classifies evidence, the current evidence for every public milestone, and how to propose an independent evaluation. None of it has been independently verified."
+  description="How ByteLite LLC classifies evidence, the current evidence for every public milestone, and how to propose an independent evaluation."
   path="/validation"
 >
   <PageIntro
@@ -26,7 +26,7 @@ const EVALUATION_REQUIREMENTS = [
     heading="What has been shown, and by whom."
     lede="Every result on this site is labelled with how strong its evidence is, and who produced it."
   >
-    <p class="notice"><strong>All evidence to date is internal. None of it has been independently verified.</strong></p>
+    <p class="notice"><strong>Most milestones are based on in-house testing. A separate engineering review reproduced a scoped Vision result.</strong></p>
   </PageIntro>
 
   <section class="section" aria-labelledby="ladder-heading">
@@ -40,7 +40,7 @@ const EVALUATION_REQUIREMENTS = [
           <li><span class="stage-ladder-number" aria-hidden="true">{stageIndex + 1}</span><span>{stageName}</span></li>
         ))}
       </ol>
-      <p class="stage-ladder-note">Everything on this site today has reached at most stage 3, tested in-house.</p>
+      <p class="stage-ladder-note">The reproduced Vision result covers a specific synthetic test set and does not qualify the Vision Engine as a production system.</p>
       <dl class="classification-list">
         {EVIDENCE_STATUS_DEFINITIONS.map((definition) => (
           <div class="classification">
@@ -105,7 +105,7 @@ const EVALUATION_REQUIREMENTS = [
           need:
         </p>
         <ul class="fact-list fact-list-plain">{EVALUATION_REQUIREMENTS.map((item) => <li>{item}</li>)}</ul>
-        <div class="button-row">
+        <p><a href="/research/visual-and-audio#vision-reproduction">Read the Vision reproduction and its limits</a></p><div class="button-row">
           <a class="button button-primary" href="/contact?type=validation-partnership">Propose an evaluation</a>
         </div>
       </div>
