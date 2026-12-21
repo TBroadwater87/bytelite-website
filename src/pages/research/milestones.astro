@@ -26,7 +26,9 @@ const statusOptions = EVIDENCE_STATUS_DEFINITIONS.filter((definition) => usedSta
     <p class="small-print">Last updated <time datetime={LEDGER_LAST_UPDATED}>{LEDGER_LAST_UPDATED}</time>. <a href="#history">Change history</a></p>
   </PageIntro>
 
-  <div class="filter-bar" data-ledger-filter hidden>
+  {/* Rendered visible so revealing it after load does not push the results down (layout shift). Without JavaScript the noscript rule below hides it, because the filters need the script. */}
+  <noscript><style is:inline>[data-ledger-filter] { display: none !important; }</style></noscript>
+  <div class="filter-bar" data-ledger-filter>
     <div class="wrap filter-inner">
       <div class="chip-row" role="group" aria-label="Filter by program">
         <button type="button" class="chip" aria-pressed="true" data-filter-program="all">All programs</button>
@@ -128,7 +130,6 @@ const statusOptions = EVIDENCE_STATUS_DEFINITIONS.filter((definition) => usedSta
   }
 
   if (bar && statusSelect) {
-    bar.hidden = false;
     const params = new URLSearchParams(location.search);
     const validPrograms = programButtons.map((button) => button.dataset.filterProgram);
     const validStatuses = Array.from(statusSelect.options).map((option) => option.value);
