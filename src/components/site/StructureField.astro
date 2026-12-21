@@ -1,0 +1,330 @@
+---
+/**
+ * StructureField: the ByteLite signature visual.
+ * A field of points that settles from noise into an ordered structure. Each research program has
+ * its own form: a lattice (data), a layered network (cognition), a plane (vision) and a wave (audio).
+ * It is a decorative conceptual illustration drawn in the browser. It is not output of any ByteLite
+ * system and encodes no proprietary method.
+ *
+ * Performance: one 2D canvas, device pixel ratio capped, no work while hidden or off screen, a single
+ * still frame under prefers-reduced-motion, and a CSS background when scripts do not run.
+ */
+export interface Props {
+  initialMode?: 'lattice' | 'network' | 'plane' | 'wave';
+  label?: string;
+  compact?: boolean;
+}
+
+const { initialMode = 'lattice', label = 'Decorative illustration of ordered information', compact = false } = Astro.props;
+---
+
+<div class:list={['structure-field', { 'structure-field-compact': compact }]} data-structure-field data-mode={initialMode} role="img" aria-label={label}>
+  <canvas data-structure-canvas></canvas>
+</div>
+
+<script>
+  type Mode = 'lattice' | 'network' | 'plane' | 'wave';
+  type Vec = [number, number, number];
+
+  const EMERALD = [61, 220, 151];
+  const TEAL = [47, 208, 220];
+  const SILVER = [201, 211, 220];
+
+  function seededRandom(seed: number) {
+    let state = seed >>> 0;
+    return () => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+  }
+
+  function targetsFor(mode: Mode, count: number): Vec[] {
+    const points: Vec[] = [];
+    if (mode === 'lattice') {
+      const side = Math.round(Math.cbrt(count));
+      for (let x = 0; x < side; x++) for (let y = 0; y < side; y++) for (let z = 0; z < side; z++) {
+        points.push([(x / (side - 1)) * 2 - 1, (y / (side - 1)) * 2 - 1, (z / (side - 1)) * 2 - 1]);
+      }
+    } else if (mode === 'network') {
+      const layers = 5;
+      const perLayer = Math.floor(count / layers);
+      const random = seededRandom(7);
+      for (let layer = 0; layer < layers; layer++) {
+        for (let i = 0; i < perLayer; i++) {
+          const angle = (i / perLayer) * Math.PI * 2 + layer * 0.4;
+          const radius = 0.35 + 0.65 * Math.sqrt(random());
+          points.push([Math.cos(angle) * radius, (layer / (layers - 1)) * 1.8 - 0.9, Math.sin(angle) * radius]);
+        }
+      }
+    } else if (mode === 'plane') {
+      const side = Math.ceil(Math.sqrt(count));
+      for (let x = 0; x < side; x++) for (let y = 0; y < side; y++) {
+        points.push([(x / (side - 1)) * 2.2 - 1.1, (y / (side - 1)) * 2.2 - 1.1, 0]);
+      }
+    } else {
+      const columns = Math.ceil(Math.sqrt(count * 2));
+      const rows = Math.ceil(count / columns);
+      for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+        points.push([(column / (columns - 1)) * 2.4 - 1.2, 0, (row / Math.max(1, rows - 1)) * 1.6 - 0.8]);
+      }
+    }
+    while (points.length < count) points.push(points[points.length % Math.max(1, points.length)] ?? [0, 0, 0]);
+    return points.slice(0, count);
+  }
+
+  function edgesFor(targets: Vec[], neighbours: number, maxDistance: number): [number, number][] {
+    const edges: [number, number][] = [];
+    const seen = new Set<string>();
+    for (let a = 0; a < targets.length; a++) {
+      const distances: [number, number][] = [];
+      for (let b = 0; b < targets.length; b++) {
+        if (a === b) continue;
+        const dx = targets[a]![0] - targets[b]![0];
+        const dy = targets[a]![1] - targets[b]![1];
+        const dz = targets[a]![2] - targets[b]![2];
+        const distance = dx * dx + dy * dy + dz * dz;
+        if (distance > 1e-6 && distance < maxDistance * maxDistance) distances.push([distance, b]);
+      }
+      distances.sort((first, second) => first[0] - second[0]);
+      for (const [, b] of distances.slice(0, neighbours)) {
+        const key = a < b ? `${a}:${b}` : `${b}:${a}`;
+        if (!seen.has(key)) { seen.add(key); edges.push([a, b]); }
+      }
+    }
+    return edges;
+  }
+
+  class Field {
+    private context: CanvasRenderingContext2D;
+    private width = 0;
+    private height = 0;
+    private positions: Vec[] = [];
+    private targets: Vec[] = [];
+    private edges: [number, number][] = [];
+    private pulses: { edge: number; t: number; speed: number }[] = [];
+    private mode: Mode;
+    private count: number;
+    private time = 0;
+    private pointerX = 0;
+    private pointerY = 0;
+    private easedPointerX = 0;
+    private easedPointerY = 0;
+    private scrollTilt = 0;
+    private running = false;
+    private visible = true;
+    private frame = 0;
+    private lastTimestamp = 0;
+    private readonly reducedMotion: boolean;
+
+    constructor(private container: HTMLElement, private canvas: HTMLCanvasElement) {
+      this.context = canvas.getContext('2d', { alpha: true })!;
+      this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      this.mode = (container.dataset.mode as Mode) || 'lattice';
+      this.count = container.clientWidth < 640 ? 125 : 216;
+      const random = seededRandom(42);
+      this.targets = targetsFor(this.mode, this.count);
+      this.positions = this.targets.map(() => [random() * 4 - 2, random() * 4 - 2, random() * 4 - 2] as Vec);
+      if (this.reducedMotion) this.positions = this.targets.map((target) => [...target] as Vec);
+      this.rebuildEdges();
+      this.resize();
+      new ResizeObserver(() => { this.resize(); this.drawStillIfIdle(); }).observe(container);
+      new IntersectionObserver((entries) => {
+        this.visible = entries.some((entry) => entry.isIntersecting);
+        this.updateRunning();
+      }, { rootMargin: '80px' }).observe(container);
+      document.addEventListener('visibilitychange', () => this.updateRunning());
+      if (!this.reducedMotion) {
+        window.addEventListener('pointermove', (event) => {
+          this.pointerX = (event.clientX / window.innerWidth) * 2 - 1;
+          this.pointerY = (event.clientY / window.innerHeight) * 2 - 1;
+        }, { passive: true });
+        window.addEventListener('scroll', () => {
+          this.scrollTilt = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+        }, { passive: true });
+      }
+      this.updateRunning();
+      this.drawStillIfIdle();
+    }
+
+    setMode(mode: Mode) {
+      if (mode === this.mode) return;
+      this.mode = mode;
+      this.container.dataset.mode = mode;
+      this.targets = targetsFor(mode, this.count);
+      this.rebuildEdges();
+      if (this.reducedMotion) {
+        this.positions = this.targets.map((target) => [...target] as Vec);
+        this.draw();
+      }
+    }
+
+    private rebuildEdges() {
+      const settings: Record<Mode, [number, number]> = { lattice: [3, 0.75], network: [3, 0.7], plane: [4, 0.2], wave: [4, 0.24] };
+      const [neighbours, maxDistance] = settings[this.mode];
+      this.edges = edgesFor(this.targets, neighbours, maxDistance);
+      const random = seededRandom(this.edges.length);
+      this.pulses = Array.from({ length: Math.min(14, this.edges.length) }, () => ({
+        edge: Math.floor(random() * this.edges.length), t: random(), speed: 0.004 + random() * 0.008,
+      }));
+    }
+
+    private resize() {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.75);
+      this.width = this.container.clientWidth;
+      this.height = this.container.clientHeight;
+      this.canvas.width = Math.max(1, Math.round(this.width * ratio));
+      this.canvas.height = Math.max(1, Math.round(this.height * ratio));
+      this.canvas.style.width = `${this.width}px`;
+      this.canvas.style.height = `${this.height}px`;
+      this.context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    private updateRunning() {
+      const shouldRun = !this.reducedMotion && this.visible && document.visibilityState === 'visible';
+      if (shouldRun && !this.running) {
+        this.running = true;
+        this.lastTimestamp = performance.now();
+        this.frame = requestAnimationFrame((timestamp) => this.tick(timestamp));
+      } else if (!shouldRun && this.running) {
+        this.running = false;
+        cancelAnimationFrame(this.frame);
+      }
+    }
+
+    private drawStillIfIdle() {
+      if (!this.running) this.draw();
+    }
+
+    private tick(timestamp: number) {
+      if (!this.running) return;
+      const elapsed = Math.min(50, timestamp - this.lastTimestamp);
+      this.lastTimestamp = timestamp;
+      this.time += elapsed / 1000;
+      const ease = 1 - Math.pow(0.94, elapsed / 16.7);
+      for (let i = 0; i < this.positions.length; i++) {
+        const position = this.positions[i]!;
+        const target = this.targets[i]!;
+        let targetY = target[1];
+        if (this.mode === 'wave') targetY = Math.sin(target[0] * 3.2 + this.time * 1.4) * 0.32 * Math.cos(target[2] * 1.6 + this.time * 0.6);
+        if (this.mode === 'plane') position[2] += (Math.sin(target[0] * 2 + target[1] * 2 + this.time) * 0.06 - position[2]) * ease;
+        else position[2] += (target[2] - position[2]) * ease;
+        position[0] += (target[0] - position[0]) * ease;
+        position[1] += (targetY - position[1]) * ease;
+      }
+      for (const pulse of this.pulses) {
+        pulse.t += pulse.speed * (elapsed / 16.7);
+        if (pulse.t >= 1) { pulse.t = 0; pulse.edge = Math.floor(Math.random() * this.edges.length); }
+      }
+      this.easedPointerX += (this.pointerX - this.easedPointerX) * 0.04;
+      this.easedPointerY += (this.pointerY - this.easedPointerY) * 0.04;
+      this.draw();
+      this.frame = requestAnimationFrame((next) => this.tick(next));
+    }
+
+    private project(point: Vec, yaw: number, pitch: number): [number, number, number] {
+      const cosYaw = Math.cos(yaw), sinYaw = Math.sin(yaw), cosPitch = Math.cos(pitch), sinPitch = Math.sin(pitch);
+      const x1 = point[0] * cosYaw - point[2] * sinYaw;
+      const z1 = point[0] * sinYaw + point[2] * cosYaw;
+      const y1 = point[1] * cosPitch - z1 * sinPitch;
+      const z2 = point[1] * sinPitch + z1 * cosPitch;
+      const perspective = 3.4 / (3.4 + z2);
+      const scale = Math.min(this.width, this.height) * 0.36;
+      return [this.width / 2 + x1 * scale * perspective, this.height / 2 + y1 * scale * perspective, z2];
+    }
+
+    private draw() {
+      const context = this.context;
+      context.clearRect(0, 0, this.width, this.height);
+      const baseYaw = this.mode === 'plane' ? 0.5 : this.mode === 'wave' ? 0.35 : 0.65;
+      const basePitch = this.mode === 'plane' ? 0.95 : this.mode === 'wave' ? 0.55 : 0.42;
+      const yaw = baseYaw + this.time * 0.08 + this.easedPointerX * 0.35;
+      const pitch = basePitch + this.easedPointerY * 0.2 + this.scrollTilt * 0.25;
+      const projected = this.positions.map((point) => this.project(point, yaw, pitch));
+
+      context.lineWidth = 1;
+      for (let bucket = 0; bucket < 3; bucket++) {
+        context.beginPath();
+        for (const [a, b] of this.edges) {
+          const depth = (projected[a]![2] + projected[b]![2]) / 2;
+          const depthBucket = depth < -0.4 ? 2 : depth < 0.4 ? 1 : 0;
+          if (depthBucket !== bucket) continue;
+          context.moveTo(projected[a]![0], projected[a]![1]);
+          context.lineTo(projected[b]![0], projected[b]![1]);
+        }
+        context.strokeStyle = `rgba(${TEAL.join(',')}, ${[0.07, 0.13, 0.22][bucket]})`;
+        context.stroke();
+      }
+
+      for (let i = 0; i < projected.length; i++) {
+        const [x, y, depth] = projected[i]!;
+        const mix = (this.positions[i]![0] + 1.2) / 2.4;
+        const red = Math.round(EMERALD[0]! + (TEAL[0]! - EMERALD[0]!) * mix);
+        const green = Math.round(EMERALD[1]! + (TEAL[1]! - EMERALD[1]!) * mix);
+        const blue = Math.round(EMERALD[2]! + (TEAL[2]! - EMERALD[2]!) * mix);
+        const alpha = Math.max(0.25, Math.min(1, 0.75 - depth * 0.35));
+        const size = depth < 0 ? 2.4 : 1.7;
+        context.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+        context.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+
+      if (!this.reducedMotion) {
+        for (const pulse of this.pulses) {
+          const edge = this.edges[pulse.edge];
+          if (!edge) continue;
+          const start = projected[edge[0]]!;
+          const end = projected[edge[1]]!;
+          const x = start[0] + (end[0] - start[0]) * pulse.t;
+          const y = start[1] + (end[1] - start[1]) * pulse.t;
+          const glow = context.createRadialGradient(x, y, 0, x, y, 7);
+          glow.addColorStop(0, `rgba(${SILVER.join(',')}, 0.95)`);
+          glow.addColorStop(1, 'rgba(47, 208, 220, 0)');
+          context.fillStyle = glow;
+          context.fillRect(x - 7, y - 7, 14, 14);
+        }
+      }
+    }
+  }
+
+  const fields = new Map<HTMLElement, Field>();
+  for (const root of document.querySelectorAll<HTMLElement>('[data-structure-field]')) {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-structure-canvas]');
+    if (!canvas || !canvas.getContext) continue;
+    try {
+      fields.set(root, new Field(root, canvas));
+      root.dataset.enhanced = 'true';
+    } catch {
+      /* The CSS background remains as the static fallback. */
+    }
+  }
+
+  for (const control of document.querySelectorAll<HTMLButtonElement>('[data-field-mode]')) {
+    control.addEventListener('click', () => {
+      const mode = control.dataset.fieldMode as Mode;
+      for (const field of fields.values()) field.setMode(mode);
+      for (const other of document.querySelectorAll<HTMLButtonElement>('[data-field-mode]')) {
+        other.setAttribute('aria-pressed', String(other.dataset.fieldMode === mode));
+      }
+      const announcement = document.querySelector<HTMLElement>('[data-field-announcement]');
+      if (announcement) announcement.textContent = control.dataset.fieldDescription ?? '';
+    });
+  }
+</script>
+
+<style>
+  .structure-field {
+    position: relative; width: 100%; height: 100%; min-height: 18rem;
+    background:
+      radial-gradient(closest-side at 50% 50%, rgb(47 208 220 / 16%), transparent 70%),
+      radial-gradient(closest-side at 35% 60%, rgb(61 220 151 / 12%), transparent 70%);
+  }
+  .structure-field:not([data-enhanced='true']) {
+    background-image:
+      radial-gradient(closest-side at 50% 50%, rgb(47 208 220 / 16%), transparent 70%),
+      linear-gradient(rgb(47 208 220 / 10%) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(47 208 220 / 10%) 1px, transparent 1px);
+    background-size: auto, 28px 28px, 28px 28px;
+    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  }
+  .structure-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .structure-field-compact { min-height: 12rem; }
+</style>

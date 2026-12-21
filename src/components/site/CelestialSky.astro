@@ -1,0 +1,77 @@
+---
+/**
+ * Original website graphic for ByteLite Celestial: a deterministic star field, a constellation and
+ * two card outlines marked with abstract star and moon symbols. It contains no Tarot artwork, app emblem, app screen or character art;
+ * those are released for the web only by the owner's approval records.
+ */
+export interface Props {
+  label?: string;
+  variant?: 'hero' | 'band';
+}
+
+const { label = 'Original illustration: a night sky with a constellation and two card outlines marked with star and moon symbols.', variant = 'hero' } = Astro.props;
+
+function seeded(seed: number) {
+  let state = seed >>> 0;
+  return () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
+}
+const random = seeded(1978);
+const stars = Array.from({ length: 140 }, () => ({
+  x: +(random() * 600).toFixed(1),
+  y: +(random() * 420).toFixed(1),
+  r: +(0.4 + random() * 1.3).toFixed(2),
+  o: +(0.25 + random() * 0.7).toFixed(2),
+}));
+const constellation: [number, number][] = [[92, 300], [150, 248], [214, 262], [268, 196], [338, 176], [402, 118], [470, 132], [522, 84]];
+const instance = variant;
+---
+
+<svg class:list={['celestial-sky', `celestial-sky-${variant}`]} viewBox="0 0 600 420" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id={`sky-glow-${instance}`} cx="70%" cy="20%" r="80%">
+      <stop offset="0" stop-color="#0f3a3a" />
+      <stop offset="0.45" stop-color="#0a1c2c" />
+      <stop offset="1" stop-color="#05070a" />
+    </radialGradient>
+    <linearGradient id={`card-edge-${instance}`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3ddc97" />
+      <stop offset="1" stop-color="#2fd0dc" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="420" fill={`url(#sky-glow-${instance})`} />
+  {stars.map((star) => <circle cx={star.x} cy={star.y} r={star.r} fill="#dfe8ee" opacity={star.o} class="sky-star" />)}
+  <polyline points={constellation.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#9ff3e1" stroke-opacity="0.45" stroke-width="1" />
+  {constellation.map(([x, y], index) => (
+    <g>
+      <circle cx={x} cy={y} r={index % 3 === 0 ? 4 : 2.6} fill="#eef3f6" />
+      <circle cx={x} cy={y} r="9" fill="#5fe3c8" opacity="0.15" />
+    </g>
+  ))}
+  {variant === 'hero' && (
+    <g class="sky-cards">
+      <g transform="translate(330 222) rotate(-8)">
+        <rect width="108" height="176" rx="10" fill="#08131d" stroke={`url(#card-edge-${instance})`} stroke-width="1.6" />
+        <rect x="9" y="9" width="90" height="158" rx="6" fill="none" stroke="#c9d3dc" stroke-opacity="0.35" />
+        <path d="M54 62 l7 17 18 1 -14 11 5 18 -16 -10 -16 10 5 -18 -14 -11 18 -1z" fill="none" stroke="#3ddc97" stroke-width="1.4" />
+        <circle cx="54" cy="128" r="14" fill="none" stroke="#2fd0dc" stroke-opacity="0.6" />
+      </g>
+      <g transform="translate(446 206) rotate(7)">
+        <rect width="108" height="176" rx="10" fill="#08131d" stroke={`url(#card-edge-${instance})`} stroke-width="1.6" />
+        <rect x="9" y="9" width="90" height="158" rx="6" fill="none" stroke="#c9d3dc" stroke-opacity="0.35" />
+        <circle cx="54" cy="80" r="22" fill="none" stroke="#2fd0dc" stroke-width="1.4" />
+        <circle cx="62" cy="74" r="18" fill="#08131d" />
+        <path d="M30 130 h48 M38 140 h32" stroke="#3ddc97" stroke-opacity="0.7" stroke-width="1.4" />
+      </g>
+    </g>
+  )}
+</svg>
+
+<style>
+  .celestial-sky { display: block; width: 100%; height: 100%; border-radius: var(--radius-xl); border: 1px solid rgb(95 227 200 / 22%); box-shadow: 0 40px 80px -40px rgb(47 208 220 / 45%); }
+  .celestial-sky-band { border-radius: var(--radius-lg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sky-star:nth-of-type(7n) { animation: twinkle 4.5s ease-in-out infinite alternate; }
+    .sky-star:nth-of-type(11n) { animation: twinkle 6s ease-in-out infinite alternate-reverse; }
+  }
+  @keyframes twinkle { from { opacity: 0.15; } to { opacity: 0.95; } }
+</style>

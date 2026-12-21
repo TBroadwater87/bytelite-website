@@ -1,0 +1,114 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageIntro from '../components/site/PageIntro.astro';
+import { COMPANY_NAME } from '../data/company';
+
+const ROUTES = [
+  {
+    id: 'evaluate',
+    title: 'Evaluate a result',
+    body: 'Pick a published result and test it under conditions you control. You choose the inputs and report the outcome.',
+    gives: 'Your own evidence, on your own terms.',
+    href: '/contact?type=evaluation',
+    action: 'Propose an evaluation',
+  },
+  {
+    id: 'collaborate',
+    title: 'Collaborate on research',
+    body: 'Bring a problem where exact, traceable answers matter: data integrity, explainable decisions, image or signal structure.',
+    gives: 'A focused joint project with clearly stated limits.',
+    href: '/contact?type=collaboration',
+    action: 'Discuss a collaboration',
+  },
+  {
+    id: 'fund',
+    title: 'Fund the work',
+    body: 'Grants, sponsored research and other support for the next round of experiments.',
+    gives: 'A clear plan for what the support pays for, and what it does not.',
+    href: '/contact?type=funding',
+    action: 'Talk about funding',
+  },
+  {
+    id: 'license',
+    title: 'License or integrate',
+    body: 'Explore how future results could be licensed or built into your systems. Nothing is available to license today.',
+    gives: 'Early conversation about fit, before anything is offered.',
+    href: '/licensing',
+    action: 'See licensing models',
+  },
+  {
+    id: 'business',
+    title: 'Products and business',
+    body: 'Distribution, retail or app partnerships for Celestial and other products.',
+    gives: 'A direct line to the person building them.',
+    href: '/contact?type=business',
+    action: 'Start a conversation',
+  },
+];
+
+const HOW_WE_WORK = [
+  'Proprietary methods stay private. Evaluations test observable behavior, not source code.',
+  'Inputs and acceptance criteria are agreed in writing before anything runs.',
+  'Results are published at the strength the evidence supports, including results that fail.',
+  'No investment, securities or financial projections are offered on this website.',
+];
+---
+
+<Layout
+  title={`Partnerships | ${COMPANY_NAME}`}
+  description="Work with ByteLite LLC: evaluate a research result, collaborate on research, fund the work, explore licensing, or partner on products."
+  path="/partnerships"
+  socialImage={{ path: '/og/partnerships.jpg', widthPx: 1200, heightPx: 630, alt: 'Work with ByteLite LLC.' }}
+  breadcrumb={[{ name: 'Partnerships', path: '/partnerships' }]}
+>
+  <PageIntro eyebrow="Partnerships" heading="Work with ByteLite." lede="Five ways to get involved, each with a direct route to the founder." motif="network" motifLabel="Decorative illustration of connected points." />
+
+  <section class="section" aria-labelledby="routes-heading">
+    <div class="wrap">
+      <h2 id="routes-heading" class="visually-hidden">Ways to work together</h2>
+      <ol class="routes">
+        {ROUTES.map((route, index) => (
+          <li class="route" id={route.id}>
+            <span class="route-number mono" aria-hidden="true">0{index + 1}</span>
+            <div class="route-main">
+              <h3>{route.title}</h3>
+              <p>{route.body}</p>
+              <p class="route-gives"><span>What you get:</span> {route.gives}</p>
+            </div>
+            <a class="button button-secondary route-action" href={route.href}>{route.action}</a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-sunken" aria-labelledby="how-heading">
+    <div class="wrap split">
+      <div class="prose">
+        <h2 id="how-heading">How we work with partners</h2>
+        <ul class="fact-list fact-list-plain">{HOW_WE_WORK.map((rule) => <li>{rule}</li>)}</ul>
+      </div>
+      <div class="prose">
+        <h2>Start with the evidence</h2>
+        <p>Every public result says what was tested, on which build and who checked it. That is the best place to decide whether a conversation is worth having.</p>
+        <div class="button-row">
+          <a class="button button-primary" href="/research/milestones">See the discoveries</a>
+          <a class="button button-secondary" href="/validation">How evidence is labeled</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .routes { list-style: none; display: grid; border-top: 1px solid var(--color-line); }
+  .route { display: grid; gap: var(--space-3) var(--space-5); padding-block: var(--space-5); border-bottom: 1px solid var(--color-line); align-items: center; scroll-margin-top: 6rem; }
+  @media (min-width: 56rem) { .route { grid-template-columns: 3rem minmax(0, 1fr) auto; } }
+  .route-number { color: var(--color-emerald); font-size: var(--text-sm); }
+  .route-main { display: grid; gap: var(--space-2); }
+  .route-main h3 { font-size: var(--text-xl); }
+  .route-main p { color: var(--color-ink-muted); max-width: 46rem; }
+  .route-gives { font-size: var(--text-sm); }
+  .route-gives span { color: var(--color-ink); font-weight: 600; }
+  .route-action { justify-self: start; }
+</style>

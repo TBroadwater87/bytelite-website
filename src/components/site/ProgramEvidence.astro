@@ -1,0 +1,62 @@
+---
+/**
+ * Levels 3 and 4 of a research page: recorded results, the claim boundaries, then every milestone
+ * for the program. Everything comes from the data files; nothing is restated inline.
+ */
+import EvidenceRecordCard from './EvidenceRecordCard.astro';
+import ClaimBoundaries from './ClaimBoundaries.astro';
+import MilestoneSummary from './MilestoneSummary.astro';
+import { establishedCapabilitiesFor } from '../../data/established-capabilities';
+import { milestonesFor } from '../../data/milestones';
+import { researchProgram, type ResearchProgramId } from '../../data/research-programs';
+
+export interface Props {
+  programId: ResearchProgramId;
+}
+
+const { programId } = Astro.props;
+const program = researchProgram(programId);
+const records = establishedCapabilitiesFor(programId);
+const milestones = milestonesFor(programId);
+---
+
+<section class="section section-sunken" id="results" aria-labelledby="results-heading">
+  <div class="wrap">
+    <p class="level-label mono">Level 3 &middot; Recorded results</p>
+    <h2 id="results-heading">What has been measured</h2>
+    <p class="lede">Each result names its build, who checked it and what it does not cover.</p>
+    <div class="record-grid">
+      {records.map((record) => <EvidenceRecordCard record={record} detail="full" />)}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="boundaries-heading">
+  <div class="wrap">
+    <h2 id="boundaries-heading">Shown, possible, still to do</h2>
+    <ClaimBoundaries program={program} />
+  </div>
+</section>
+
+<section class="section section-sunken" id="milestones" aria-labelledby="milestones-heading">
+  <div class="wrap">
+    <p class="level-label mono">Level 4 &middot; Every milestone</p>
+    <h2 id="milestones-heading">Every gate, and where it stands</h2>
+    <details class="more milestone-disclosure">
+      <summary>Show all {milestones.length} {program.name} milestones</summary>
+      <ul class="summary-grid milestone-list">
+      {milestones.map((milestone) => <MilestoneSummary milestone={milestone} />)}
+      </ul>
+    </details>
+    <slot />
+  </div>
+</section>
+
+<style>
+  .level-label { font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-emerald); margin-bottom: var(--space-2); }
+  .record-grid { display: grid; gap: var(--space-4); margin-top: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .milestone-list { list-style: none; margin-top: var(--space-4); }
+  .milestone-disclosure { margin-top: var(--space-5); }
+  .milestone-disclosure > summary { font-size: var(--text-md); }
+  h2 + :global(.claim-boundaries) { margin-top: var(--space-5); }
+</style>

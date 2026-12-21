@@ -1,21 +1,28 @@
+/*
+  ByteLite design tokens.
+  One dark, high-contrast theme drawn from the company mark: graphite and obsidian grounds,
+  midnight-blue depth, emerald and teal light, silver and soft-white type.
+  Contrast pairs are checked by tests/e2e/public-scope-accessibility.spec.ts.
+*/
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
   --font-text: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, 'Times New Roman', serif;
+  --font-display: 'Segoe UI Variable Display', 'SF Pro Display', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Segoe UI Mono', Consolas, 'Liberation Mono', monospace;
 
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-md: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
-  --text-2xl: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem);
-  --text-3xl: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+  --text-xs: 0.78rem;
+  --text-sm: 0.9rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.3rem;
+  --text-xl: clamp(1.4rem, 1.15rem + 1vw, 1.85rem);
+  --text-2xl: clamp(1.85rem, 1.3rem + 2.1vw, 2.9rem);
+  --text-3xl: clamp(2.3rem, 1.4rem + 3.6vw, 4.1rem);
+  --text-hero: clamp(2.7rem, 1.2rem + 6.2vw, 6.1rem);
 
-  --leading-tight: 1.15;
-  --leading-snug: 1.35;
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
   --leading-body: 1.65;
 
   --space-1: 0.25rem;
@@ -25,118 +32,77 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-8: 4rem;
-  --space-9: 6rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
-  --measure: 68ch;
-  --content-width: 72rem;
-  --gutter: 1rem;
+  --measure: 66ch;
+  --content-width: 76rem;
+  --gutter: 1.15rem;
 
-  --color-canvas: #fafaf8;
-  --color-surface: #ffffff;
-  --color-surface-sunken: #f1f1ed;
-  --color-ink: #15171c;
-  --color-ink-muted: #4a505b;
-  --color-ink-subtle: #646a76;
-  --color-line: #dddcd5;
-  --color-line-strong: #b5b6ae;
-  --color-input-border: #84867e;
-  --color-accent: #1d4ed8;
-  --color-accent-hover: #163aa3;
-  --color-accent-ink: #ffffff;
-  --color-focus: #1d4ed8;
+  /* Grounds */
+  --color-obsidian: #05070a;
+  --color-canvas: #090c11;
+  --color-surface: #0f141b;
+  --color-surface-raised: #141b25;
+  --color-surface-sunken: #0c1117;
+  --color-midnight: #0b1830;
 
-  --tone-neutral-bg: #eeeee9;
-  --tone-neutral-ink: #3d424c;
-  --tone-neutral-line: #cfcfc7;
-  --tone-progress-bg: #fff3d6;
-  --tone-progress-ink: #6f4300;
-  --tone-progress-line: #ecc978;
-  --tone-tested-bg: #e3f2e8;
-  --tone-tested-ink: #13562f;
-  --tone-tested-line: #a5d3b4;
-  --tone-verified-bg: #e1eafc;
-  --tone-verified-ink: #163b94;
-  --tone-verified-line: #a6bdee;
-  --tone-caution-bg: #fce6e3;
-  --tone-caution-ink: #861c15;
-  --tone-caution-line: #eeb0a8;
+  /* Type */
+  --color-ink: #eef3f6;
+  --color-ink-muted: #b9c4ce;
+  --color-ink-subtle: #8f9dab;
 
-  --shadow-raised: 0 1px 2px rgb(21 23 28 / 6%), 0 4px 16px rgb(21 23 28 / 5%);
-  --motion-quick: 150ms ease;
+  /* Lines */
+  --color-line: #1c2531;
+  --color-line-strong: #2d3a4a;
+  --color-input-border: #5b6b7d;
+
+  /* Light */
+  --color-emerald: #3ddc97;
+  --color-emerald-deep: #138a5c;
+  --color-teal: #2fd0dc;
+  --color-teal-deep: #0f7f8c;
+  --color-silver: #c9d3dc;
+  --gradient-signal: linear-gradient(100deg, #3ddc97 0%, #2fd0dc 100%);
+
+  --color-accent: #5fe3c8;
+  --color-accent-hover: #9ff3e1;
+  --color-accent-ink: #03140f;
+  --color-focus: #6ff0d6;
+
+  /* Status tones (dark) */
+  --tone-neutral-bg: #161d27;
+  --tone-neutral-ink: #c8d0d9;
+  --tone-neutral-line: #2c3747;
+  --tone-progress-bg: #2a2210;
+  --tone-progress-ink: #f3cd78;
+  --tone-progress-line: #594716;
+  --tone-tested-bg: #0d261b;
+  --tone-tested-ink: #86e8b8;
+  --tone-tested-line: #1f5a3e;
+  --tone-verified-bg: #0b2230;
+  --tone-verified-ink: #8fe1f0;
+  --tone-verified-line: #1d5068;
+  --tone-caution-bg: #33130f;
+  --tone-caution-ink: #ffab9f;
+  --tone-caution-line: #6b2b24;
+
+  --shadow-raised: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 18px 40px -18px rgb(0 0 0 / 70%);
+  --shadow-glow: 0 0 0 1px rgb(61 220 151 / 18%), 0 18px 60px -20px rgb(47 208 220 / 35%);
+  --motion-quick: 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --motion-slow: 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @media (min-width: 48rem) {
   :root { --gutter: 2rem; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --color-canvas: #0f1013;
-    --color-surface: #16181d;
-    --color-surface-sunken: #1c1f25;
-    --color-ink: #ececea;
-    --color-ink-muted: #b6bac2;
-    --color-ink-subtle: #969ca7;
-    --color-line: #2c2f36;
-    --color-line-strong: #434751;
-    --color-input-border: #737886;
-    --color-accent: #8aaeff;
-    --color-accent-hover: #b0c8ff;
-    --color-accent-ink: #0f1013;
-    --color-focus: #8aaeff;
-    --tone-neutral-bg: #23262c;
-    --tone-neutral-ink: #cdd0d6;
-    --tone-neutral-line: #3a3e46;
-    --tone-progress-bg: #33280f;
-    --tone-progress-ink: #f2c46a;
-    --tone-progress-line: #5c4818;
-    --tone-tested-bg: #11291b;
-    --tone-tested-ink: #92d8ab;
-    --tone-tested-line: #24513a;
-    --tone-verified-bg: #142247;
-    --tone-verified-ink: #adc5ff;
-    --tone-verified-line: #2a4380;
-    --tone-caution-bg: #3a1713;
-    --tone-caution-ink: #f6a69c;
-    --tone-caution-line: #6b2b24;
-    --shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
-  }
-}
-
-:root[data-theme='dark'] {
-  --color-canvas: #0f1013;
-  --color-surface: #16181d;
-  --color-surface-sunken: #1c1f25;
-  --color-ink: #ececea;
-  --color-ink-muted: #b6bac2;
-  --color-ink-subtle: #969ca7;
-  --color-line: #2c2f36;
-  --color-line-strong: #434751;
-  --color-input-border: #737886;
-  --color-accent: #8aaeff;
-  --color-accent-hover: #b0c8ff;
-  --color-accent-ink: #0f1013;
-  --color-focus: #8aaeff;
-  --tone-neutral-bg: #23262c;
-  --tone-neutral-ink: #cdd0d6;
-  --tone-neutral-line: #3a3e46;
-  --tone-progress-bg: #33280f;
-  --tone-progress-ink: #f2c46a;
-  --tone-progress-line: #5c4818;
-  --tone-tested-bg: #11291b;
-  --tone-tested-ink: #92d8ab;
-  --tone-tested-line: #24513a;
-  --tone-verified-bg: #142247;
-  --tone-verified-ink: #adc5ff;
-  --tone-verified-line: #2a4380;
-  --tone-caution-bg: #3a1713;
-  --tone-caution-ink: #f6a69c;
-  --tone-caution-line: #6b2b24;
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 40%);
+@media (min-width: 90rem) {
+  :root { --gutter: 2.5rem; }
 }

@@ -12,6 +12,8 @@ const product = consumerProduct('party-game');
   title={`${product.displayName} | ${COMPANY_NAME}`}
   description={`${product.displayName} is a consent-first adult board game from ${COMPANY_NAME}, at prototype stage. It has not been manufactured, and no price, shipping date or preorder exists.`}
   path="/cordel-play"
+  breadcrumb={[{ name: 'Products', path: '/products' }, { name: 'Cordel Play', path: '/cordel-play' }]}
+  socialImage={{ path: '/og/cordel.jpg', widthPx: 1200, heightPx: 630, alt: 'Cordel Play: a consent-first board game for adults.' }}
 >
   <PageIntro eyebrow={`${product.category} · 18+`} heading={product.displayName} lede={product.oneLine}>
     <p class="audience-notice">This is an adult product, intended for people aged 18 or over.</p>

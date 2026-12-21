@@ -2,48 +2,64 @@
 import Layout from '../../layouts/Layout.astro';
 import PageIntro from '../../components/site/PageIntro.astro';
 import MilestoneCard from '../../components/site/MilestoneCard.astro';
+import EvidenceRecordCard from '../../components/site/EvidenceRecordCard.astro';
 import StatusBadge from '../../components/site/StatusBadge.astro';
 import { RESEARCH_PROGRAMS } from '../../data/research-programs';
-import { milestonesFor, MILESTONE_UPDATE_POLICY, MILESTONE_REVIEW_DATE } from '../../data/milestones';
+import { milestonesFor, MILESTONE_UPDATE_POLICY, LEDGER_CHANGES, LEDGER_LAST_UPDATED, PUBLIC_MILESTONES } from '../../data/milestones';
+import { ESTABLISHED_CAPABILITIES } from '../../data/established-capabilities';
 import { EVIDENCE_STATUS_DEFINITIONS } from '../../data/evidence-status';
 import { COMPANY_NAME } from '../../data/company';
+
+const recordsNewestFirst = [...ESTABLISHED_CAPABILITIES].sort((first, second) => second.dateSort.localeCompare(first.dateSort));
+const usedStatuses = new Set([...ESTABLISHED_CAPABILITIES.map((record) => record.classification), ...PUBLIC_MILESTONES.map((milestone) => milestone.status)]);
+const statusOptions = EVIDENCE_STATUS_DEFINITIONS.filter((definition) => usedStatuses.has(definition.status));
 ---
 
 <Layout
-  title={`Research Milestones | ${COMPANY_NAME}`}
-  description="Public research milestones for ByteLite LLC: what each program has demonstrated, what it has not, and the next observable result. No percentage-complete figures."
+  title={`Discoveries and Milestones | ${COMPANY_NAME}`}
+  description="Every public ByteLite LLC research result and milestone: what was tested, on which build, who checked it, what it does not cover, and what comes next. Filterable, with a dated change history."
   path="/research/milestones"
+  socialImage={{ path: '/og/discoveries.jpg', widthPx: 1200, heightPx: 630, alt: 'ByteLite discoveries and milestones.' }}
+  breadcrumb={[{ name: 'Research', path: '/research' }, { name: 'Discoveries', path: '/research/milestones' }]}
 >
-  <PageIntro
-    eyebrow="Research milestones"
-    heading="Every gate, in the open."
-    lede="What each milestone has shown, what it has not, and the next result that moves it."
-  >
-    <p class="small-print">Last reviewed <time datetime={MILESTONE_REVIEW_DATE}>{MILESTONE_REVIEW_DATE}</time>.</p>
+  <PageIntro eyebrow="Discoveries" heading="Every result, and how far it has been checked." lede="Each record names its build, its date, who checked it and what it does not cover. Nothing moves up a level without new evidence.">
+    <p class="small-print">Last updated <time datetime={LEDGER_LAST_UPDATED}>{LEDGER_LAST_UPDATED}</time>. <a href="#history">Change history</a></p>
   </PageIntro>
 
-  <section class="section section-compact" aria-label="Filter milestones by program">
-    <div class="wrap">
-      <div class="filter" data-milestone-filter hidden>
-        <p class="filter-label" id="filter-label">Show</p>
-        <div class="filter-buttons" role="group" aria-labelledby="filter-label">
-          <button type="button" class="filter-button" aria-pressed="true" data-filter-program="all">All programs</button>
-          {RESEARCH_PROGRAMS.map((program) => (
-            <button type="button" class="filter-button" aria-pressed="false" data-filter-program={program.id}>{program.name}</button>
-          ))}
-        </div>
-        <p class="visually-hidden" role="status" data-filter-status></p>
+  <div class="filter-bar" data-ledger-filter hidden>
+    <div class="wrap filter-inner">
+      <div class="chip-row" role="group" aria-label="Filter by program">
+        <button type="button" class="chip" aria-pressed="true" data-filter-program="all">All programs</button>
+        {RESEARCH_PROGRAMS.map((program) => <button type="button" class="chip" aria-pressed="false" data-filter-program={program.id}>{program.name}</button>)}
       </div>
+      <div class="form-field filter-status-field">
+        <label for="filter-status">Evidence level</label>
+        <select id="filter-status" data-filter-status>
+          <option value="all">All levels</option>
+          {statusOptions.map((definition) => <option value={definition.status}>{definition.label}</option>)}
+        </select>
+      </div>
+      <p class="visually-hidden" role="status" data-filter-announcement></p>
+    </div>
+  </div>
+
+  <section class="section" id="results" aria-labelledby="results-heading">
+    <div class="wrap">
+      <h2 id="results-heading">Recorded results</h2>
+      <p class="lede">Newest first. The figure, the scope and the reviewer always travel together.</p>
+      <div class="record-grid">
+        {recordsNewestFirst.map((record) => <EvidenceRecordCard record={record} detail="compact" />)}
+      </div>
+      <p class="empty-note" data-empty="results" hidden>No recorded result matches these filters.</p>
     </div>
   </section>
 
   {RESEARCH_PROGRAMS.map((program) => (
-    <section class="section program-section" aria-labelledby={`${program.id}-heading`} data-program-section={program.id}>
+    <section class="section section-sunken program-section" aria-labelledby={`${program.id}-heading`} data-program-section={program.id}>
       <div class="wrap">
-        <div class="section-heading">
-          <p class="eyebrow">Program</p>
-          <h2 id={`${program.id}-heading`}><a href={program.href}>{program.name}</a></h2>
-          <p class="lede">{program.pitch}</p>
+        <div class="section-heading-row">
+          <h2 id={`${program.id}-heading`}>{program.name} milestones</h2>
+          <a class="text-link" href={program.href}>About {program.name} <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="milestone-stack">
           {milestonesFor(program.id).map((milestone) => <MilestoneCard milestone={milestone} />)}
@@ -52,76 +68,103 @@ import { COMPANY_NAME } from '../../data/company';
     </section>
   ))}
 
-  <section class="section section-sunken" aria-labelledby="definitions-heading" id="status-definitions">
+  <section class="section" aria-labelledby="definitions-heading" id="status-definitions">
     <div class="wrap">
-      <div class="section-heading">
-        <p class="eyebrow">Definitions</p>
-        <h2 id="definitions-heading">What each status means.</h2>
-        <p class="lede">Internal testing is never presented as independent verification.</p>
-      </div>
+      <h2 id="definitions-heading">What each evidence level means</h2>
+      <p class="lede">Levels are never merged. An in-house test is never described as an outside evaluation.</p>
       <dl class="definitions">
         {EVIDENCE_STATUS_DEFINITIONS.map((definition) => (
-          <div class="definition">
-            <dt><StatusBadge status={definition.status} /></dt>
-            <dd>{definition.meaning}</dd>
-          </div>
+          <div class="definition"><dt><StatusBadge status={definition.status} /></dt><dd>{definition.meaning}</dd></div>
         ))}
       </dl>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="policy-heading">
-    <div class="wrap prose">
-      <p class="eyebrow">Update discipline</p>
-      <h2 id="policy-heading">How this page changes.</h2>
-      <ul class="fact-list fact-list-plain">
-        {MILESTONE_UPDATE_POLICY.map((rule) => <li>{rule}</li>)}
-      </ul>
+  <section class="section section-sunken" id="history" aria-labelledby="history-heading">
+    <div class="wrap two-col">
+      <div>
+        <h2 id="history-heading">Change history</h2>
+        <ol class="history">
+          {LEDGER_CHANGES.map((change) => <li><time datetime={change.date} class="mono">{change.date}</time><p>{change.summary}</p></li>)}
+        </ol>
+      </div>
+      <div>
+        <h2>How this record changes</h2>
+        <ul class="fact-list fact-list-plain">{MILESTONE_UPDATE_POLICY.map((rule) => <li>{rule}</li>)}</ul>
+      </div>
     </div>
   </section>
 </Layout>
 
 <script>
-  const filter = document.querySelector<HTMLElement>('[data-milestone-filter]');
-  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-program]'));
+  const bar = document.querySelector<HTMLElement>('[data-ledger-filter]');
+  const programButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-program]'));
+  const statusSelect = document.querySelector<HTMLSelectElement>('[data-filter-status]');
+  const announcement = document.querySelector<HTMLElement>('[data-filter-announcement]');
+  const records = Array.from(document.querySelectorAll<HTMLElement>('.evidence-card'));
+  const milestones = Array.from(document.querySelectorAll<HTMLElement>('.milestone'));
   const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-program-section]'));
-  const announcement = document.querySelector<HTMLElement>('[data-filter-status]');
-  const ALL_PROGRAMS_FILTER = 'all';
+  const emptyResults = document.querySelector<HTMLElement>('[data-empty="results"]');
 
-  function showOnlyMilestonesOfProgram(programId: string, label: string) {
-    for (const section of sections) {
-      section.hidden = programId !== ALL_PROGRAMS_FILTER && section.dataset.programSection !== programId;
+  function apply(program: string, status: string, updateUrl: boolean) {
+    for (const button of programButtons) button.setAttribute('aria-pressed', String(button.dataset.filterProgram === program));
+    if (statusSelect) statusSelect.value = status;
+    const matches = (element: HTMLElement, statusAttribute: string) =>
+      (program === 'all' || element.dataset.program === program) && (status === 'all' || element.dataset[statusAttribute] === status);
+    let visibleRecords = 0;
+    for (const record of records) { record.hidden = !matches(record, 'classification'); if (!record.hidden) visibleRecords++; }
+    let visibleMilestones = 0;
+    for (const milestone of milestones) { milestone.hidden = !matches(milestone, 'status'); if (!milestone.hidden) visibleMilestones++; }
+    for (const section of sections) section.hidden = !Array.from(section.querySelectorAll<HTMLElement>('.milestone')).some((milestone) => !milestone.hidden);
+    if (emptyResults) emptyResults.hidden = visibleRecords > 0;
+    if (announcement) announcement.textContent = `Showing ${visibleRecords} results and ${visibleMilestones} milestones.`;
+    if (updateUrl) {
+      const params = new URLSearchParams();
+      if (program !== 'all') params.set('program', program);
+      if (status !== 'all') params.set('level', status);
+      const query = params.toString();
+      history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
     }
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(button.dataset.filterProgram === programId));
-    }
-    if (announcement) announcement.textContent = `Showing ${label}.`;
   }
 
-  if (filter && buttons.length > 0) {
-    filter.hidden = false;
-    for (const button of buttons) {
-      button.addEventListener('click', () => {
-        showOnlyMilestonesOfProgram(button.dataset.filterProgram ?? ALL_PROGRAMS_FILTER,button.textContent?.trim() ?? 'all programs');
-      });
-    }
+  if (bar && statusSelect) {
+    bar.hidden = false;
+    const params = new URLSearchParams(location.search);
+    const validPrograms = programButtons.map((button) => button.dataset.filterProgram);
+    const validStatuses = Array.from(statusSelect.options).map((option) => option.value);
+    let program = validPrograms.includes(params.get('program') ?? '') ? params.get('program')! : 'all';
+    let status = validStatuses.includes(params.get('level') ?? '') ? params.get('level')! : 'all';
+    apply(program, status, false);
+    for (const button of programButtons) button.addEventListener('click', () => { program = button.dataset.filterProgram ?? 'all'; apply(program, status, true); });
+    statusSelect.addEventListener('change', () => { status = statusSelect.value; apply(program, status, true); });
+    const revealTarget = () => {
+      const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (target && target.closest('[hidden]')) { program = 'all'; status = 'all'; apply(program, status, true); target.scrollIntoView(); }
+    };
+    window.addEventListener('hashchange', revealTarget);
+    revealTarget();
   }
 </script>
 
 <style>
-  .filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-  .filter[hidden] { display: none; }
-  .filter-label { font-weight: 600; color: var(--color-ink); }
-  .filter-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .filter-button {
-    min-height: 2.75rem; padding: 0 var(--space-4); font: inherit; font-size: var(--text-sm); font-weight: 600;
-    background: var(--color-surface); color: var(--color-ink); border: 1px solid var(--color-input-border); border-radius: var(--radius-pill); cursor: pointer;
-  }
-  .filter-button[aria-pressed='true'] { background: var(--color-ink); color: var(--color-canvas); border-color: var(--color-ink); }
-  .program-section h2 a { color: inherit; text-decoration: none; }
-  .program-section h2 a:hover { text-decoration: underline; }
-  .milestone-stack { display: grid; gap: var(--space-4); }
-  .definitions { display: grid; gap: var(--space-3); margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
-  .definition { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+  .filter-bar { position: sticky; top: 4.25rem; z-index: 20; background: color-mix(in srgb, var(--color-canvas) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-line); }
+  .filter-inner { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: end; padding-block: var(--space-3); }
+  .filter-status-field { min-width: 12rem; }
+  @media (max-width: 47.99rem) { .filter-bar { position: static; } }
+  @media (min-width: 48rem) { :global(html) { scroll-padding-top: 11rem; } }
+  .record-grid { display: grid; gap: var(--space-4); margin-top: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .milestone-stack { display: grid; gap: var(--space-4); margin-top: var(--space-5); }
+  @media (min-width: 64rem) { .milestone-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+  :global(.milestone), :global(.evidence-card) { scroll-margin-top: 10rem; }
+  .definitions { display: grid; gap: var(--space-3); margin: var(--space-5) 0 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+  .definition { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
   .definition dd { margin: 0; font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .two-col { display: grid; gap: var(--space-7); }
+  @media (min-width: 60rem) { .two-col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .history { list-style: none; display: grid; gap: var(--space-4); margin-top: var(--space-4); border-left: 1px solid var(--color-line-strong); padding-left: var(--space-5); }
+  .history li { position: relative; display: grid; gap: var(--space-1); }
+  .history li::before { content: ''; position: absolute; left: calc(-1 * var(--space-5) - 5px); top: 0.35rem; width: 9px; height: 9px; border-radius: 50%; background: var(--color-emerald); }
+  .history time { color: var(--color-emerald); font-size: var(--text-sm); }
+  .history p { color: var(--color-ink-muted); }
+  .empty-note { margin-top: var(--space-4); color: var(--color-ink-muted); }
 </style>

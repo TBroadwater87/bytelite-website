@@ -59,7 +59,7 @@ for (const route of ALL_PAGE_ROUTES) {
 }
 
 test.describe('Required honesty statements', () => {
-  for (const route of ['/research/machine-cognition', '/research/data-representation', '/research/visual-and-audio']) {
+  for (const route of ['/research/machine-cognition', '/research/data-representation', '/research/vision', '/research/audio']) {
     test(`${route} separates shown results, design possibilities and future work`, async ({ page }) => {
       await page.goto(route);
       await expect(page.locator('.claim-boundary h3')).toHaveText(CLAIM_CLASSES.map((claimClass) => claimClass.label));
@@ -72,15 +72,19 @@ test.describe('Required honesty statements', () => {
     await expect(page.locator('.claim-classes dt')).toHaveText(CLAIM_CLASSES.map((claimClass) => claimClass.label));
   });
 
-  test('validation states that nothing is independently verified', async ({ page }) => {
+  test('validation states where the evidence comes from', async ({ page }) => {
     await page.goto('/validation');
-    await expect(page.locator('body')).toContainText('None of it has been independently verified.');
+    await expect(page.locator('body')).toContainText('Most milestones are based on in-house testing.');
   });
 
-  test('the homepage hero states the evidence position', async ({ page }) => {
+  test('every homepage discovery carries its evidence level beside its figure', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('.hero-status')).toContainText('Nothing has been independently verified.');
-    await expect(page.locator('.hero-status')).toContainText('checkout is switched off');
+    const discoveries = page.locator('.discovery');
+    await expect(discoveries).toHaveCount(3);
+    for (let index = 0; index < 3; index++) {
+      await expect(discoveries.nth(index).locator('.status-badge')).toBeVisible();
+      await expect(discoveries.nth(index).locator('a[href^="/research/milestones#"]')).toBeVisible();
+    }
   });
 
   test('data representation states the counting limit and the absence of net reduction', async ({ page }) => {
@@ -96,7 +100,7 @@ test.describe('Required honesty statements', () => {
     const body = page.locator('body');
     await expect(body).toContainText('Not demonstrated end to end.');
     await expect(body).toContainText('Complete governance has not been demonstrated');
-    await expect(body).toContainText('There is no public demonstration on this site, and none is simulated.');
+    await expect(body).toContainText('The example on this page is hand-written. No ByteLite system runs on this site, and none is simulated.');
   });
 
   test('the approaches page claims no superiority and cites its sources', async ({ page }) => {
@@ -111,14 +115,14 @@ test.describe('Required honesty statements', () => {
     expect(rowsWithoutSource.length, `rows without a source: ${rowsWithoutSource.join(', ')}`).toBeLessThanOrEqual(1);
   });
 
-  test('every conceptual diagram is labelled as a conceptual illustration', async ({ page }) => {
-    for (const route of ['/', '/research', '/research/machine-cognition', '/research/data-representation']) {
+  test('every decorative or conceptual graphic is labelled', async ({ page }) => {
+    for (const route of ['/', '/research', '/research/machine-cognition', '/research/data-representation', '/research/vision', '/research/audio', '/celestial']) {
       await page.goto(route);
+      const labels = await page.locator('[data-structure-field], svg.celestial-sky').evaluateAll((elements) => elements.map((element) => element.getAttribute('aria-label') ?? ''));
+      expect(labels.length, `${route} should carry a signature graphic`).toBeGreaterThan(0);
+      for (const label of labels) expect(label.length, `${route} graphic label`).toBeGreaterThan(15);
       const classifications = await page.locator('figure').evaluateAll((figures) => figures.map((figure) => figure.getAttribute('data-figure-classification')));
-      expect(classifications.length, `${route} should carry at least one labelled figure`).toBeGreaterThan(0);
-      for (const classification of classifications) {
-        expect(['Conceptual illustration', 'Product concept rendering']).toContain(classification);
-      }
+      for (const classification of classifications) expect(['Conceptual illustration', 'Product concept rendering']).toContain(classification);
     }
   });
 
@@ -140,8 +144,17 @@ test.describe('Discoverable pages carry complete metadata', () => {
       expect((description ?? '').length).toBeGreaterThan(50);
       const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
       expect(canonical).toBe(route === '/' ? 'https://www.thebytelite.com/' : `https://www.thebytelite.com${route}`);
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://www.thebytelite.com/og-default.jpg');
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/www\.thebytelite\.com\/og\/[a-z-]+\.jpg$/);
       await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
     });
   }
+});
+
+test('Celestial has its own social image, distinct from the company image', async ({ page }) => {
+  await page.goto('/');
+  const homeImage = await page.locator('meta[property="og:image"]').getAttribute('content');
+  await page.goto('/celestial');
+  const celestialImage = await page.locator('meta[property="og:image"]').getAttribute('content');
+  expect(celestialImage).toBe('https://www.thebytelite.com/og/celestial.jpg');
+  expect(celestialImage).not.toBe(homeImage);
 });

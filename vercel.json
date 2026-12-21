@@ -18,8 +18,8 @@
     { "source": "/progress/:path*", "destination": "/research/milestones", "statusCode": 301 },
 
     { "source": "/company", "destination": "/about", "statusCode": 301 },
-    { "source": "/company/partnerships", "destination": "/licensing", "statusCode": 301 },
-    { "source": "/company/investors", "destination": "/licensing", "statusCode": 301 },
+    { "source": "/company/partnerships", "destination": "/partnerships", "statusCode": 301 },
+    { "source": "/company/investors", "destination": "/partnerships", "statusCode": 301 },
     { "source": "/company/legal", "destination": "/terms", "statusCode": 301 },
     { "source": "/company/:path*", "destination": "/about", "statusCode": 301 },
 
@@ -49,7 +49,11 @@
     { "source": "/ethics", "destination": "/research/approaches-to-ai", "statusCode": 301 },
     { "source": "/pricing", "destination": "/licensing", "statusCode": 301 },
     { "source": "/subscribe", "destination": "/founder-access", "statusCode": 301 },
-    { "source": "/support-us", "destination": "/support", "statusCode": 301 }
+    { "source": "/support-us", "destination": "/supporter-pack", "statusCode": 301 },
+    { "source": "/research/visual-and-audio", "destination": "/research/vision", "statusCode": 301 },
+    { "source": "/products/celestial", "destination": "/celestial", "statusCode": 301 },
+    { "source": "/discoveries", "destination": "/research/milestones", "statusCode": 301 },
+    { "source": "/partners", "destination": "/partnerships", "statusCode": 301 }
   ],
   "rewrites": [
     { "source": "/technologies/bytesight", "destination": "/api/gone" },

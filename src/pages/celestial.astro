@@ -1,0 +1,168 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CelestialSky from '../components/site/CelestialSky.astro';
+import {
+  CELESTIAL_NAME,
+  CELESTIAL_TAGLINE,
+  CELESTIAL_FEATURES,
+  CELESTIAL_DECKS,
+  consumerProduct,
+} from '../data/products';
+
+const product = consumerProduct('celestial');
+const inBuild = CELESTIAL_FEATURES.filter((feature) => feature.state === 'in-build');
+const planned = CELESTIAL_FEATURES.filter((feature) => feature.state === 'planned');
+---
+
+<Layout
+  title={`${CELESTIAL_NAME} | Horoscope and Tarot for Android | ByteLite LLC`}
+  description="ByteLite Celestial brings daily horoscopes and Tarot to Android, with two original illustrated decks, Bridge of Dawn and Skyway to Infinity, that each tell a story. In private development."
+  path="/celestial"
+  socialImage={{ path: '/og/celestial.jpg', widthPx: 1200, heightPx: 630, alt: 'ByteLite Celestial: Your stars. Your story. Every day.' }}
+  breadcrumb={[{ name: 'Products', path: '/products' }, { name: 'Celestial', path: '/celestial' }]}
+>
+  <div class="celestial-page">
+    <section class="celestial-hero" aria-labelledby="celestial-title">
+      <div class="wrap celestial-hero-inner">
+        <div class="celestial-hero-copy">
+          <p class="celestial-kicker">{CELESTIAL_NAME} <span aria-hidden="true">&middot;</span> Android</p>
+          <h1 id="celestial-title">{CELESTIAL_TAGLINE}</h1>
+          <p class="celestial-lede">Daily horoscopes and Tarot readings, with two original illustrated decks that each tell a story from the first card to the last.</p>
+          <p class="celestial-status"><span class="status-dot" aria-hidden="true"></span>{product.availabilityDetail}</p>
+          <div class="button-row">
+            <a class="button button-primary" href="/contact?type=celestial">Ask about Celestial</a>
+            <a class="button button-secondary" href="#features">See what is in the build</a>
+          </div>
+        </div>
+        <div class="celestial-hero-art">
+          <CelestialSky variant="hero" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-heading">
+      <div class="wrap">
+        <h2 id="features-heading">A reading for every day</h2>
+        <p class="lede">Everything below works in the private Android development build today.</p>
+        <ul class="feature-grid">
+          {inBuild.map((feature) => (
+            <li class="feature">
+              <span class="feature-mark" aria-hidden="true"></span>
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </li>
+          ))}
+        </ul>
+        <div class="planned">
+          <h3 class="planned-heading">Planned</h3>
+          <ul>
+            {planned.map((feature) => <li><strong>{feature.title}.</strong> {feature.body}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section decks-section" aria-labelledby="decks-heading">
+      <div class="wrap">
+        <h2 id="decks-heading">Two decks. Two worlds. One story each.</h2>
+        <p class="lede">Each deck carries all 78 traditional cards and follows its own hero from the first card to the last.</p>
+        <div class="deck-grid">
+          {CELESTIAL_DECKS.map((deck) => (
+            <article class:list={['deck', `deck-${deck.id}`]} aria-labelledby={`${deck.id}-title`}>
+              <div class="deck-art" aria-hidden="true">
+                <span class="deck-glyph">{deck.id === 'bridge-of-dawn' ? 'I' : 'II'}</span>
+              </div>
+              <div class="deck-copy">
+                <p class="deck-genre">{deck.genre}</p>
+                <h3 id={`${deck.id}-title`}>{deck.name}</h3>
+                {deck.subtitle && <p class="deck-subtitle">{deck.subtitle}</p>}
+                <p>{deck.description}</p>
+                {deck.hero && <p class="deck-hero"><span>Hero</span> {deck.hero}</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+        <p class="small-print deck-note">Deck artwork appears here once each card is released for publication.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="privacy-heading">
+      <div class="wrap privacy">
+        <div>
+          <h2 id="privacy-heading">Yours, and only yours</h2>
+          <p class="lede">Your birth details, readings and journal stay on your phone. The current build needs no account and works without an internet connection.</p>
+        </div>
+        <dl class="availability">
+          <div>
+            <dt>Today</dt>
+            <dd><ul class="fact-list fact-list-yes">{product.whatExistsToday.map((item) => <li>{item}</li>)}</ul></dd>
+          </div>
+          <div>
+            <dt>Not yet</dt>
+            <dd><ul class="fact-list fact-list-no">{product.whatDoesNotExist.map((item) => <li>{item}</li>)}</ul></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section celestial-cta" aria-labelledby="celestial-cta-heading">
+      <div class="wrap celestial-cta-inner">
+        <h2 id="celestial-cta-heading">Want to hear when Celestial is ready?</h2>
+        <p>Send a note and we will reply personally. Nothing is sold or reserved here.</p>
+        <a class="button button-primary" href="/contact?type=celestial">Contact us about Celestial</a>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .celestial-page {
+    --celestial-deep: #061520;
+    --celestial-silver: #c9d3dc;
+    background: linear-gradient(180deg, var(--celestial-deep) 0%, #05070a 38%, #05070a 100%);
+  }
+  .celestial-hero { border-bottom: 1px solid rgb(95 227 200 / 14%); background: radial-gradient(60rem 36rem at 80% 10%, rgb(15 70 70 / 55%), transparent 70%); }
+  .celestial-hero-inner { display: grid; gap: var(--space-6); padding-block: var(--space-7); align-items: center; }
+  @media (min-width: 60rem) { .celestial-hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: var(--space-9); } }
+  .celestial-hero-copy { display: grid; gap: var(--space-4); }
+  .celestial-kicker { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-emerald); }
+  .celestial-hero h1 { font-size: clamp(2.4rem, 1.4rem + 4.2vw, 4.6rem); line-height: 1.02; letter-spacing: -0.035em; background: linear-gradient(100deg, #eef3f6 20%, var(--celestial-silver) 50%, #9ff3e1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .celestial-lede { font-size: var(--text-xl); color: var(--color-ink); line-height: 1.4; max-width: 34rem; }
+  .celestial-status { display: flex; gap: var(--space-2); align-items: baseline; font-size: var(--text-sm); color: var(--color-ink-muted); max-width: 36rem; }
+  .status-dot { flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--color-teal); box-shadow: 0 0 0 4px rgb(47 208 220 / 18%); transform: translateY(-1px); }
+  .celestial-hero-art { aspect-ratio: 10 / 7; }
+
+  .feature-grid { list-style: none; display: grid; gap: var(--space-3); margin-top: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .feature { position: relative; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-5); background: rgb(6 21 32 / 75%); border: 1px solid rgb(95 227 200 / 16%); border-radius: var(--radius-lg); }
+  .feature h3 { font-family: var(--font-text); font-size: var(--text-base); font-weight: 700; }
+  .feature p { color: var(--color-ink-muted); font-size: var(--text-sm); }
+  .feature-mark { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #eef3f6, #3ddc97 45%, #0f3a3a 75%); box-shadow: 0 0 18px rgb(61 220 151 / 35%); }
+  .planned { margin-top: var(--space-5); padding: var(--space-4) var(--space-5); border: 1px dashed var(--color-line-strong); border-radius: var(--radius-lg); }
+  .planned-heading { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-subtle); margin-bottom: var(--space-2); }
+  .planned ul { list-style: none; color: var(--color-ink-muted); }
+
+  .decks-section { background: radial-gradient(50rem 30rem at 15% 40%, rgb(11 24 48 / 70%), transparent 70%); }
+  .deck-grid { display: grid; gap: var(--space-5); margin-top: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .deck { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--space-5); padding: var(--space-5); border-radius: var(--radius-xl); border: 1px solid rgb(201 211 220 / 18%); background: rgb(6 21 32 / 70%); }
+  @media (max-width: 30rem) { .deck { grid-template-columns: 1fr; } .deck-art { width: 7rem; } }
+  .deck-art { aspect-ratio: 7 / 11; border-radius: 10px; display: grid; place-items: center; border: 1.5px solid transparent; background: linear-gradient(#08131d, #08131d) padding-box, linear-gradient(160deg, #3ddc97, #2fd0dc 60%, #c9d3dc) border-box; }
+  .deck-skyway-to-infinity .deck-art { background: linear-gradient(#08131d, #08131d) padding-box, linear-gradient(160deg, #c9d3dc, #2fd0dc 50%, #3ddc97) border-box; }
+  .deck-glyph { font-family: var(--font-display); font-size: 2rem; color: var(--celestial-silver); letter-spacing: 0.1em; }
+  .deck-copy { display: grid; gap: var(--space-2); align-content: start; }
+  .deck-genre { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-emerald); }
+  .deck h3 { font-size: var(--text-2xl); }
+  .deck-subtitle { font-family: var(--font-display); color: var(--celestial-silver); font-style: italic; }
+  .deck-copy p:not(.deck-genre):not(.deck-subtitle) { color: var(--color-ink-muted); }
+  .deck-hero span { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-subtle); margin-right: var(--space-2); }
+  .deck-note { margin-top: var(--space-4); }
+
+  .privacy { display: grid; gap: var(--space-6); }
+  @media (min-width: 60rem) { .privacy { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+  .availability { display: grid; gap: var(--space-4); margin: 0; }
+  .availability dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-subtle); margin-bottom: var(--space-2); }
+  .availability dd { margin: 0; }
+
+  .celestial-cta { border-top: 1px solid rgb(95 227 200 / 14%); }
+  .celestial-cta-inner { display: grid; gap: var(--space-3); justify-items: center; text-align: center; }
+  .celestial-cta-inner p { color: var(--color-ink-muted); }
+</style>

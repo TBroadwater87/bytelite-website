@@ -1,6 +1,6 @@
 ---
 import { FOOTER_GROUPS } from '../data/navigation';
-import { COMPANY_NAME, COMPANY_LOCATION, COMPANY_ONE_LINE } from '../data/company';
+import { COMPANY_NAME, COMPANY_LOCATION, FOUNDER_NAME, RESEARCH_BEGAN_YEAR } from '../data/company';
 
 const copyrightYear = new Date().getFullYear();
 ---
@@ -8,9 +8,12 @@ const copyrightYear = new Date().getFullYear();
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-identity">
-      <p class="footer-name">{COMPANY_NAME}</p>
-      <p class="small-print">{COMPANY_ONE_LINE}</p>
-      <p class="small-print">{COMPANY_LOCATION}</p>
+      <a href="/" class="footer-brand" aria-label="ByteLite LLC home">
+        <img src="/bytelite-mark-64.png" alt="" width="36" height="36" loading="lazy" decoding="async" />
+        <span>{COMPANY_NAME}</span>
+      </a>
+      <p class="footer-motto">Engineering the Impossible.</p>
+      <p class="small-print">Independent technology research and software, founded by {FOUNDER_NAME}. {COMPANY_LOCATION}. Research since {RESEARCH_BEGAN_YEAR}.</p>
     </div>
     {FOOTER_GROUPS.map((group) => (
       <nav class="footer-group" aria-label={`${group.label} links`}>
@@ -23,26 +26,29 @@ const copyrightYear = new Date().getFullYear();
       </nav>
     ))}
   </div>
-  <div class="wrap">
-    <p class="small-print footer-base">&copy; {copyrightYear} {COMPANY_NAME}. Research statements on this site describe objectives and internal evidence unless a page says otherwise.</p>
+  <div class="wrap footer-base">
+    <p class="small-print">&copy; {copyrightYear} {COMPANY_NAME}. All rights reserved.</p>
+    <p class="small-print">Research results are labeled with the evidence behind them. <a href="/validation">How we label evidence</a>.</p>
   </div>
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--color-line); background: var(--color-surface-sunken); }
+  .site-footer { border-top: 1px solid var(--color-line); background: var(--color-obsidian); margin-top: auto; }
   .footer-grid {
-    display: grid; gap: var(--space-5); padding-block: var(--space-7);
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+    display: grid; gap: var(--space-6) var(--space-5); padding-block: var(--space-7) var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   }
-  .footer-identity { display: grid; gap: var(--space-2); align-content: start; grid-column: 1 / -1; max-width: 32rem; }
+  .footer-identity { display: grid; gap: var(--space-3); align-content: start; grid-column: 1 / -1; max-width: 26rem; }
   @media (min-width: 64rem) {
-    .footer-grid { grid-template-columns: 1.6fr repeat(4, 1fr); }
+    .footer-grid { grid-template-columns: 1.7fr repeat(4, 1fr); }
     .footer-identity { grid-column: auto; }
   }
-  .footer-name { font-weight: 700; color: var(--color-ink); }
-  .footer-group-heading { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-subtle); margin-bottom: var(--space-3); }
-  .footer-group ul { list-style: none; display: grid; gap: var(--space-1); }
-  .footer-group a { display: inline-block; padding-block: 0.4rem; color: var(--color-ink-muted); text-decoration: none; font-size: var(--text-sm); }
+  .footer-brand { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--color-ink); text-decoration: none; font-family: var(--font-display); font-weight: 750; font-size: 1.1rem; min-height: 2.75rem; }
+  .footer-brand img { border-radius: 9px; }
+  .footer-motto { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 650; letter-spacing: -0.02em; color: var(--color-ink); }
+  .footer-group-heading { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-emerald); margin-bottom: var(--space-2); }
+  .footer-group ul { list-style: none; display: grid; }
+  .footer-group a { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--color-ink-muted); text-decoration: none; font-size: var(--text-sm); }
   .footer-group a:hover { color: var(--color-ink); text-decoration: underline; }
-  .footer-base { border-top: 1px solid var(--color-line); padding-block: var(--space-5); }
+  .footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-5); border-top: 1px solid var(--color-line); padding-block: var(--space-5); }
 </style>

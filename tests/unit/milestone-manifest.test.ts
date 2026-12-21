@@ -11,6 +11,8 @@ const OWNER_APPROVED_PUBLISHED_FIGURES = [
   '213 / 213',
   '39 / 39',
   '4,515 / 4,515',
+  '65,536',
+  '48,492',
   '4,758 / 4,758',
   '573 / 573',
   '83,332',
@@ -32,7 +34,7 @@ describe('published capability figures', () => {
   });
 });
 
-const PUBLICATION_DATE = '2026-10-20';
+const PUBLICATION_DATE = '2026-12-20';
 
 describe('public milestone manifest', () => {
   test('every milestone has a unique identifier and belongs to a published program', () => {

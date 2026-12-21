@@ -1,0 +1,28 @@
+---
+/** Progressive disclosure: four levels, from the plain question down to every milestone. */
+export interface Props {
+  levels?: readonly { label: string; href: string }[];
+}
+const { levels = [
+  { label: 'The question', href: '#question' },
+  { label: 'How it works', href: '#approach' },
+  { label: 'Results', href: '#results' },
+  { label: 'Every milestone', href: '#milestones' },
+] } = Astro.props;
+---
+
+<nav class="level-nav" aria-label="On this page">
+  <ol>
+    {levels.map((level, index) => (
+      <li><a href={level.href}><span class="mono" aria-hidden="true">{index + 1}</span>{level.label}</a></li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .level-nav { border-bottom: 1px solid var(--color-line); background: var(--color-canvas); }
+  .level-nav ol { list-style: none; display: flex; gap: var(--space-2); overflow-x: auto; max-width: var(--content-width); margin-inline: auto; padding: var(--space-2) var(--gutter); scrollbar-width: none; }
+  .level-nav a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-3); white-space: nowrap; color: var(--color-ink-muted); text-decoration: none; font-size: var(--text-sm); border-radius: var(--radius-pill); }
+  .level-nav a:hover { color: var(--color-ink); background: rgb(255 255 255 / 4%); }
+  .level-nav .mono { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1px solid var(--color-line-strong); font-size: var(--text-xs); color: var(--color-emerald); }
+</style>

@@ -1,62 +1,90 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import PageIntro from '../../components/site/PageIntro.astro';
-import ProgramCard from '../../components/site/ProgramCard.astro';
-import ResearchRelationshipDiagram from '../../components/site/ResearchRelationshipDiagram.astro';
+import StatusBadge from '../../components/site/StatusBadge.astro';
+import EvidenceRecordCard from '../../components/site/EvidenceRecordCard.astro';
 import { RESEARCH_PROGRAMS } from '../../data/research-programs';
+import { evidenceRecord } from '../../data/established-capabilities';
 import { COMPANY_NAME } from '../../data/company';
+
+const LABELS: Record<string, string> = { 'machine-cognition': 'Cognition', 'data-representation': 'Data', vision: 'Vision', audio: 'Audio' };
+const featured = evidenceRecord('vision-binary-sweep');
 ---
 
 <Layout
   title={`Research | ${COMPANY_NAME}`}
-  description="The research programs of ByteLite LLC: machine cognition, data representation, and visual and audio information, each with its measured results and next gate."
+  description="ByteLite LLC research: machine cognition, data representation, vision and audio. Four questions, each with its recorded results, its limits and its next experiment."
   path="/research"
+  socialImage={{ path: '/og/research.jpg', widthPx: 1200, heightPx: 630, alt: 'ByteLite LLC research: four questions.' }}
+  breadcrumb={[{ name: 'Research', path: '/research' }]}
 >
-  <PageIntro
-    eyebrow="Research"
-    heading="Three programs. Evidence before claim."
-    lede="Each program shows what it has tested, what its design is meant to allow, what comes next, and how far along the path to independent verification it is."
-    art={{ classification: 'Conceptual illustration', src: '/art/research-three-programs.webp', alt: 'Three separate glowing forms: a cyan block structure, a violet network and an amber waveform.', width: 1672, height: 941, caption: 'Three separate programs. No integration between them exists today.' }}
-  />
+  <PageIntro eyebrow="Research" heading="Four questions. One standard of evidence." lede="ByteLite works on new ways for computers to represent, understand and reason about information. Every result says what was tested, who checked it and what it does not cover." motif="lattice" motifLabel="Decorative illustration of ordered points." />
 
   <section class="section" aria-labelledby="programs-heading">
     <div class="wrap">
       <h2 id="programs-heading" class="visually-hidden">Research programs</h2>
-      <div class="summary-grid">
-        {RESEARCH_PROGRAMS.map((program) => <ProgramCard program={program} />)}
-      </div>
+      <ol class="program-list">
+        {RESEARCH_PROGRAMS.map((program, index) => (
+          <li class="program-row">
+            <p class="program-index mono">0{index + 1} &middot; {LABELS[program.id]}</p>
+            <div class="program-main">
+              <h3><a href={program.href}>{program.name}</a></h3>
+              <p class="program-question">{program.question}</p>
+              <p class="program-plain">{program.plain}</p>
+            </div>
+            <div class="program-side">
+              <p class="program-side-label">Furthest evidence</p>
+              <StatusBadge status={program.furthestStatusReached} />
+              <p class="program-next"><span>Next:</span> {program.nextObservableResult}</p>
+              <a class="text-link" href={program.href}>Explore {program.name}<span aria-hidden="true"> &rarr;</span></a>
+            </div>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 
-  <section class="section section-sunken" aria-labelledby="relationship-heading">
-    <div class="wrap">
-      <div class="section-heading">
-        <p class="eyebrow">How they relate</p>
-        <h2 id="relationship-heading">One direction, separate evidence.</h2>
-        <p class="lede">A result in one program says nothing about another. No integration between them exists yet.</p>
+  <section class="section section-sunken" aria-labelledby="featured-heading">
+    <div class="wrap featured">
+      <div>
+        <h2 id="featured-heading">The furthest-checked result so far</h2>
+        <p class="lede">Most ByteLite results come from in-house testing. This one was reproduced by a separate engineering review.</p>
+        <div class="button-row">
+          <a class="button button-secondary" href="/research/milestones">All discoveries</a>
+          <a class="button button-secondary" href="/validation">How evidence is labeled</a>
+        </div>
       </div>
-      <ResearchRelationshipDiagram />
+      <EvidenceRecordCard record={featured} headingLevel="h3" />
     </div>
   </section>
 
-  <section class="section" aria-labelledby="next-heading">
-    <div class="wrap">
-      <h2 id="next-heading" class="visually-hidden">Go further</h2>
-      <ul class="route-grid">
-        <li><a class="route-card" href="/research/milestones"><span class="route-title">Milestones &rarr;</span><span class="route-body">Every gate, its evidence and what moves it next.</span></a></li>
-        <li><a class="route-card" href="/research/approaches-to-ai"><span class="route-title">Approaches to AI &rarr;</span><span class="route-body">How this differs from mainstream AI, with sources.</span></a></li>
-        <li><a class="route-card" href="/validation"><span class="route-title">Validation &rarr;</span><span class="route-body">How evidence is labelled, and how to test a claim.</span></a></li>
-      </ul>
-      <p class="disclosure-line route-note">These pages publish objectives and results, not methods. The methods are proprietary.</p>
+  <section class="section" aria-labelledby="approaches-heading">
+    <div class="wrap featured">
+      <div>
+        <h2 id="approaches-heading">How this differs from mainstream AI</h2>
+        <p class="lede">A short, sourced comparison of the main approaches to AI and where ByteLite's work sits among them.</p>
+      </div>
+      <div class="button-row"><a class="button button-primary" href="/research/approaches-to-ai">Compare approaches to AI</a></div>
     </div>
   </section>
 </Layout>
 
 <style>
-  .route-grid { list-style: none; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-  .route-card { height: 100%; display: grid; gap: var(--space-2); align-content: start; padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); text-decoration: none; }
-  .route-card:hover { border-color: var(--color-ink); }
-  .route-title { font-weight: 700; font-size: var(--text-lg); color: var(--color-ink); }
-  .route-body { font-size: var(--text-sm); color: var(--color-ink-muted); }
-  .route-note { margin-top: var(--space-5); }
+  .program-list { list-style: none; display: grid; border-top: 1px solid var(--color-line); }
+  .program-row { display: grid; gap: var(--space-4); padding-block: var(--space-6); border-bottom: 1px solid var(--color-line); }
+  @media (min-width: 60rem) { .program-row { grid-template-columns: 9rem minmax(0, 1.6fr) minmax(0, 1fr); } }
+  .program-index { color: var(--color-emerald); font-size: var(--text-sm); }
+  .program-main { display: grid; gap: var(--space-2); }
+  .program-main h3 { font-size: var(--text-2xl); }
+  .program-main h3 a { color: var(--color-ink); text-decoration: none; }
+  .program-main h3 a:hover { text-decoration: underline; }
+  .program-question { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-ink); }
+  .program-plain { color: var(--color-ink-muted); }
+  .program-side { display: grid; gap: var(--space-2); justify-items: start; align-content: start; }
+  .program-side-label { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink-subtle); }
+  .program-next { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .program-next span { color: var(--color-ink); font-weight: 600; }
+  .featured { display: grid; gap: var(--space-6); align-items: start; }
+  @media (min-width: 60rem) { .featured { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .featured .lede { margin-block: var(--space-3) var(--space-4); }
 </style>

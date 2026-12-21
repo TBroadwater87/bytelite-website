@@ -1,0 +1,106 @@
+---
+/**
+ * A hand-written teaching example. Every line was written by a person for this page. Nothing is
+ * generated, and no ByteLite system runs or is imitated. It shows the kind of behavior the
+ * Machine Cognition program is aiming at: conclusions tied to stated knowledge, and an explicit
+ * "not enough information" when the knowledge does not cover the case.
+ */
+interface Scenario {
+  id: string;
+  label: string;
+  observed: readonly string[];
+  knowledge: readonly string[];
+  conclusion: string;
+  missing: string;
+  outcome: 'supported' | 'insufficient';
+}
+
+const SCENARIOS: readonly Scenario[] = [
+  {
+    id: 'road',
+    label: 'A bicycle on a road',
+    observed: ['Object: a bicycle', 'Place: a road', 'A rider is seated on it'],
+    knowledge: ['K1. A bicycle is a vehicle for one rider.', 'K2. A vehicle on a road with its rider seated is being used to travel.'],
+    conclusion: 'The bicycle is being ridden as transport. Supported by K1 and K2.',
+    missing: 'Nothing needed for this question.',
+    outcome: 'supported',
+  },
+  {
+    id: 'stand',
+    label: 'A bicycle on a repair stand',
+    observed: ['Object: a bicycle', 'Place: a repair stand', 'Wheels are off the ground'],
+    knowledge: ['K1. A bicycle is a vehicle for one rider.', 'K3. A vehicle held on a repair stand is being maintained, not used.'],
+    conclusion: 'The bicycle is being serviced, not ridden. Supported by K1 and K3.',
+    missing: 'Nothing needed for this question.',
+    outcome: 'supported',
+  },
+  {
+    id: 'unknown',
+    label: 'A bicycle, place unknown',
+    observed: ['Object: a bicycle', 'Place: not stated', 'Rider: not stated'],
+    knowledge: ['K1. A bicycle is a vehicle for one rider.'],
+    conclusion: 'Not enough information to say whether the bicycle is in use.',
+    missing: 'Where the bicycle is, or whether anyone is riding it.',
+    outcome: 'insufficient',
+  },
+];
+---
+
+<div class="walkthrough" data-walkthrough>
+  <p class="walkthrough-question">Question: <strong>Is the bicycle in use?</strong></p>
+  <div class="chip-row" role="group" aria-label="Choose a situation">
+    {SCENARIOS.map((scenario, index) => (
+      <button type="button" class="chip" aria-pressed={index === 0 ? 'true' : 'false'} data-scenario={scenario.id}>{scenario.label}</button>
+    ))}
+  </div>
+  {SCENARIOS.map((scenario, index) => (
+    <div class="walkthrough-panel" data-panel={scenario.id} hidden={index !== 0}>
+      <noscript><h3 class="walkthrough-panel-title">{scenario.label}</h3></noscript>
+      <div class="walkthrough-steps">
+        <div class="walkthrough-step">
+          <p class="walkthrough-step-label">1. What is given</p>
+          <ul>{scenario.observed.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <div class="walkthrough-step">
+          <p class="walkthrough-step-label">2. Knowledge on record</p>
+          <ul>{scenario.knowledge.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <div class:list={['walkthrough-step', 'walkthrough-result', `walkthrough-${scenario.outcome}`]}>
+          <p class="walkthrough-step-label">3. Answer</p>
+          <p>{scenario.conclusion}</p>
+          <p class="walkthrough-missing"><span>Still needed:</span> {scenario.missing}</p>
+        </div>
+      </div>
+    </div>
+  ))}
+  <p class="illustration-label">Hand-written illustration. A person wrote every line above for this page. It is not output from a ByteLite system and does not run or simulate one. It shows the behavior the research is aiming at.</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-walkthrough]')) {
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-scenario]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'));
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        for (const other of chips) other.setAttribute('aria-pressed', String(other === chip));
+        for (const panel of panels) panel.hidden = panel.dataset.panel !== chip.dataset.scenario;
+      });
+    }
+  }
+</script>
+<noscript><style>[data-walkthrough] [data-panel] { display: block !important; } [data-walkthrough] .chip-row { display: none; }</style></noscript>
+
+<style>
+  .walkthrough { display: grid; gap: var(--space-4); }
+  .walkthrough-question { font-size: var(--text-lg); }
+  .walkthrough-steps { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .walkthrough-step { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-4); background: var(--color-surface-sunken); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+  .walkthrough-step ul { list-style: none; display: grid; gap: var(--space-1); color: var(--color-ink-muted); font-size: var(--text-sm); }
+  .walkthrough-step-label { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-subtle); }
+  .walkthrough-supported { border-color: rgb(61 220 151 / 45%); }
+  .walkthrough-insufficient { border-color: var(--tone-caution-line); }
+  .walkthrough-result p:not(.walkthrough-step-label) { color: var(--color-ink); }
+  .walkthrough-missing { font-size: var(--text-sm); }
+  .walkthrough-missing span { color: var(--color-ink-subtle); }
+  .walkthrough-panel-title { margin-bottom: var(--space-2); }
+</style>

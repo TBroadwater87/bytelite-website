@@ -8,52 +8,40 @@ import {
   FOUNDER_NAME,
   RESEARCH_BEGAN_YEAR,
   LEGAL_FORMATION_YEAR,
-  RESEARCH_AND_FORMATION_SENTENCE,
 } from '../data/company';
 import { RESEARCH_PROGRAMS } from '../data/research-programs';
 ---
 
 <Layout
-  title={`About | ${COMPANY_NAME}`}
-  description="ByteLite LLC is a founder-led, independent computing research and development company in Helena, Montana, working on data representation, machine cognition and related products."
+  title={`About the Founder | ${COMPANY_NAME}`}
+  description="ByteLite LLC is the independent research and software company of Tash Broadwater in Helena, Montana. Research began in 2024; the company was formed in 2025."
   path="/about"
+  socialImage={{ path: '/og/about.jpg', widthPx: 1200, heightPx: 630, alt: 'ByteLite LLC: one inventor, a lifetime of questions.' }}
+  breadcrumb={[{ name: 'About', path: '/about' }]}
 >
   <PageIntro
-    eyebrow="Company"
-    heading={COMPANY_NAME}
-    lede={`An independent, founder-led computing research and development company in ${COMPANY_LOCATION}. ${RESEARCH_AND_FORMATION_SENTENCE}`}
-    art={{ classification: 'Conceptual illustration', src: '/art/about-workstation-illustration.webp', alt: 'A desk with three monitors showing waveforms and networks, open notebooks and a warm lamp.', width: 1672, height: 941, caption: 'An illustration only. It is not the ByteLite LLC office.' }}
+    eyebrow="About"
+    heading="One inventor. A lifetime of questions."
+    lede={`${COMPANY_NAME} is the independent research and software company of ${FOUNDER_NAME}, in ${COMPANY_LOCATION}.`}
+    motif="network"
+    motifLabel="Decorative illustration of connected points."
   />
 
-  <section class="section" aria-labelledby="work-heading">
+  <section class="section" aria-labelledby="story-heading">
     <div class="wrap split">
       <div class="prose">
-        <p class="eyebrow">The work</p>
-        <h2 id="work-heading">Research first, products second.</h2>
-        <p>
-          {COMPANY_NAME} began with research into deterministic, lossless data representation, the
-          original ByteLite program. Its work now spans several connected areas:
-        </p>
+        <h2 id="story-heading">How ByteLite started</h2>
+        <p>The work began in {RESEARCH_BEGAN_YEAR} with one question about data: could information be described in a new way and still come back exactly, byte for byte? {COMPANY_NAME} was formed in {LEGAL_FORMATION_YEAR} to carry that research forward.</p>
+        <p>The same habit of asking whether something can be done differently, and then testing it, led to the programs that followed:</p>
         <ul class="fact-list fact-list-plain">
-          {RESEARCH_PROGRAMS.map((program) => (
-            <li><a href={program.href}>{program.name}</a>: {program.summary}</li>
-          ))}
-          <li><a href="/products">Consumer products</a>, developed separately from the research and described with their real availability.</li>
+          {RESEARCH_PROGRAMS.map((program) => <li><a href={program.href}>{program.name}</a>: {program.question}</li>)}
         </ul>
+        <p>Alongside the research, ByteLite builds consumer software, starting with <a href="/celestial">ByteLite Celestial</a>. <a href="/products">See all products</a>.</p>
       </div>
       <div class="prose">
-        <p class="eyebrow">How claims are made</p>
-        <h2>Evidence before claim.</h2>
-        <p>
-          A result is stated only at the strength its evidence supports. Internal tests are called
-          internal tests. Objectives are called objectives. Nothing on this website has been
-          independently verified, and the site says so wherever it matters.
-        </p>
-        <p>
-          Every research milestone status comes from a single milestone record, and it changes only
-          through an approved evidence update. The definitions are on the
-          <a href="/research/milestones#status-definitions">milestones page</a>.
-        </p>
+        <h2>How claims are made</h2>
+        <p>A result is stated only at the strength its evidence supports. In-house tests are called in-house tests, a separate reproduction is called a separate reproduction, and objectives are called objectives. No result on this site has yet been evaluated by an outside institution.</p>
+        <p>Every status comes from one public record, and it changes only with new evidence. <a href="/validation">How evidence is labeled</a>.</p>
       </div>
     </div>
   </section>
@@ -88,7 +76,7 @@ import { RESEARCH_PROGRAMS } from '../data/research-programs';
       </blockquote>
       <div class="button-row founder-actions">
         <a class="button button-primary" href="/contact">Contact {COMPANY_NAME}</a>
-        <a class="button button-secondary" href="/validation">How evidence is classified</a>
+        <a class="button button-secondary" href="/partnerships">Work with ByteLite</a>
       </div>
     </div>
   </section>
@@ -98,7 +86,7 @@ import { RESEARCH_PROGRAMS } from '../data/research-programs';
   .company-facts { display: grid; gap: var(--space-4); margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
   .company-facts dt { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-subtle); }
   .company-facts dd { margin: var(--space-1) 0 0; color: var(--color-ink); font-weight: 600; }
-  .founder { margin: 0; display: grid; gap: var(--space-4); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-left: 4px solid var(--color-ink); border-radius: var(--radius-lg); }
+  .founder { margin: 0; display: grid; gap: var(--space-4); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-line); border-left: 3px solid var(--color-emerald); border-radius: var(--radius-lg); }
   .founder p:not(.eyebrow) { font-family: var(--font-display); font-size: var(--text-lg); color: var(--color-ink); line-height: 1.5; }
   .founder footer { font-size: var(--text-sm); color: var(--color-ink-subtle); }
   .founder-actions { margin-top: var(--space-5); }

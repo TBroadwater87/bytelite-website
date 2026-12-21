@@ -15,13 +15,37 @@ export interface PublicMilestone {
   lastReviewed: string;
 }
 
+/** The date the public milestone record was first published in its current form. */
 export const MILESTONE_REVIEW_DATE = '2026-10-20';
+
+/** The date the separately reproduced Vision result was added to the public record. */
+export const VISION_REPRODUCTION_REVIEW_DATE = '2026-12-14';
+
+/** A dated, append-only summary of changes to the public record. Newest first. */
+export const LEDGER_CHANGES: readonly { date: string; summary: string }[] = [
+  {
+    date: '2026-12-20',
+    summary:
+      'Records consolidated into one structured source. Vision and Audio now have their own pages, and every record carries its own review date. No existing status was changed; the Vision reproduction already published on 14 December now has its own milestone entry.',
+  },
+  {
+    date: '2026-12-14',
+    summary:
+      'Added the separately reproduced Vision sweep of all 65,536 possible 4 x 4 black-and-white images, and the 48,492-run reference comparison.',
+  },
+  {
+    date: '2026-10-20',
+    summary: 'Public milestone record published, with internal results from builds of 10 to 15 October 2026.',
+  },
+];
+
+export const LEDGER_LAST_UPDATED = LEDGER_CHANGES[0]!.date;
 
 export const MILESTONE_UPDATE_POLICY = [
   'A milestone changes only through a separately approved evidence-status update. Internal engineering changes never advance a public milestone on their own.',
   'Every milestone records what has been demonstrated and what has not. Neither list may be empty.',
   'There are no percentage-complete figures. Progress is shown as observable gates that are either met or not met.',
-  'Internal evidence is labelled internal. Only a reproduction by someone outside ByteLite LLC may be labelled independent.',
+  'Internal evidence is labeled internal. Only a reproduction by someone outside ByteLite LLC may be labeled independent.',
 ] as const;
 
 export const PUBLIC_MILESTONES: readonly PublicMilestone[] = [
@@ -47,7 +71,7 @@ export const PUBLIC_MILESTONES: readonly PublicMilestone[] = [
     evidenceScope: 'internal',
     demonstrated: ['Knowledge records keep their stated source under internal automated tests.'],
     notDemonstrated: ['Final rules for how stated sources are trusted.', 'Operation at public scale.', 'Independent review.'],
-    nextObservableResult: 'The same behaviour confirmed under a broader internal test set.',
+    nextObservableResult: 'The same behavior confirmed under a broader internal test set.',
     limitations: ['Internal tests only.'],
     lastReviewed: MILESTONE_REVIEW_DATE,
   },
@@ -178,9 +202,9 @@ export const PUBLIC_MILESTONES: readonly PublicMilestone[] = [
     status: 'not-yet-demonstrated',
     evidenceScope: 'none',
     demonstrated: ['Not demonstrated.'],
-    notDemonstrated: ['Any independent evaluation.', 'Production qualification.', 'Public availability.'],
+    notDemonstrated: ['Any external evaluation.', 'Production validation.', 'Public availability.'],
     nextObservableResult: 'A documented evaluation plan agreed with an outside evaluator.',
-    limitations: ['Public-facing use stays disabled until governance is independently verified.'],
+    limitations: ['Public-facing use stays disabled until governance has been externally evaluated.'],
     lastReviewed: MILESTONE_REVIEW_DATE,
   },
   {
@@ -256,7 +280,7 @@ export const PUBLIC_MILESTONES: readonly PublicMilestone[] = [
   },
   {
     id: 'visual-structural-components',
-    programId: 'visual-and-audio',
+    programId: 'vision',
     title: 'Deterministic image-structure components',
     explanation: 'Software components that describe the structure of an image in a repeatable, deterministic way.',
     status: 'internally-tested',
@@ -266,13 +290,36 @@ export const PUBLIC_MILESTONES: readonly PublicMilestone[] = [
       'A deterministic image stylization component passes internal tests.',
     ],
     notDemonstrated: ['Visual understanding of any kind.', 'Results on real-world image collections.'],
-    nextObservableResult: 'The remaining defined behaviours implemented and tested.',
+    nextObservableResult: 'The remaining defined behaviors implemented and tested.',
     limitations: ['Internal tests on synthetic inputs only.'],
     lastReviewed: MILESTONE_REVIEW_DATE,
   },
   {
+    id: 'vision-binary-sweep-reproduction',
+    programId: 'vision',
+    title: 'Every 4 x 4 binary image, reproduced',
+    explanation:
+      'A sweep of all 65,536 possible 4 x 4 black-and-white images, with the recorded results repeated by a separate engineering review.',
+    status: 'separately-reproduced',
+    evidenceScope: 'internal',
+    demonstrated: [
+      'A separate engineering review reproduced the recorded results for specific calculations across all 65,536 possible 4 x 4 black-and-white images.',
+      'A second engineering check compared Vision with a separately implemented reference on 48,492 test runs, with no disagreements on the scored cases.',
+      'Tested grayscale shapes kept the same identifier when moved to new positions.',
+    ],
+    notDemonstrated: [
+      'An outside audit or external evaluation.',
+      'Identity of shapes across reflections.',
+      'Recognition of objects in photographs, or general object recognition.',
+    ],
+    nextObservableResult:
+      'Unfamiliar images and look-alikes tested, each observation connected to a traceable answer or an explicit statement that the evidence is insufficient.',
+    limitations: ['Small synthetic inputs only.', 'The review was engaged by ByteLite LLC. It is not an outside institution.'],
+    lastReviewed: VISION_REPRODUCTION_REVIEW_DATE,
+  },
+  {
     id: 'audio-architecture',
-    programId: 'visual-and-audio',
+    programId: 'audio',
     title: 'Audio and speech research architecture',
     explanation: 'The defined structure of a future audio and speech research system.',
     status: 'active-development',
@@ -280,7 +327,7 @@ export const PUBLIC_MILESTONES: readonly PublicMilestone[] = [
     demonstrated: ['An architectural skeleton exists and passes internal structural tests.'],
     notDemonstrated: ['Speech recognition or comprehension of any kind.', 'Audio analysis results.'],
     nextObservableResult: 'The remaining undefined parts of the architecture specified.',
-    limitations: ['Early stage. Most behaviour is not yet defined.'],
+    limitations: ['Early stage. Most behavior is not yet defined.'],
     lastReviewed: MILESTONE_REVIEW_DATE,
   },
 ];

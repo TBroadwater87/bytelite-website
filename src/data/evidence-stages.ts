@@ -1,6 +1,6 @@
 import type { EvidenceStatus } from './evidence-status';
 
-export const EVIDENCE_STAGES = ['Concept', 'Built', 'Tested in-house', 'Verified by others', 'In real use'] as const;
+export const EVIDENCE_STAGES = ['Objective', 'Built', 'Tested in-house', 'Evaluated outside', 'In real use'] as const;
 
 export type EvidenceStageIndex = 0 | 1 | 2 | 3 | 4;
 
@@ -12,6 +12,7 @@ const STAGE_REACHED_BY_STATUS: Record<EvidenceStatus, EvidenceStageIndex | null>
   'implemented-unverified': 1,
   'internally-tested': 2,
   'internally-validated': 2,
+  'separately-reproduced': 2,
   'independently-verified': 3,
   'production-qualified': 4,
 };

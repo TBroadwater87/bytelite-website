@@ -1,0 +1,62 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageIntro from '../../components/site/PageIntro.astro';
+import LevelNav from '../../components/site/LevelNav.astro';
+import Waveform from '../../components/site/Waveform.astro';
+import ProgramEvidence from '../../components/site/ProgramEvidence.astro';
+import { researchProgram } from '../../data/research-programs';
+import { COMPANY_NAME } from '../../data/company';
+
+const program = researchProgram('audio');
+---
+
+<Layout
+  title={`Audio Research | ${COMPANY_NAME}`}
+  description="ByteLite LLC Audio research: early work on describing sound by its underlying structure, repeatably. Architecture-level testing only; no speech or music capability is claimed."
+  path="/research/audio"
+  socialImage={{ path: '/og/audio.jpg', widthPx: 1200, heightPx: 630, alt: 'ByteLite Audio research.' }}
+  breadcrumb={[{ name: 'Research', path: '/research' }, { name: 'Audio', path: '/research/audio' }]}
+>
+  <PageIntro eyebrow="Research / Audio" heading="The structure of sound." lede={program.plain} motif="wave" motifLabel="Decorative illustration of points moving as a wave." />
+  <LevelNav />
+
+  <section class="section" id="question" aria-labelledby="question-heading">
+    <div class="wrap">
+      <p class="level-label mono">Level 1 &middot; The question</p>
+      <h2 id="question-heading" class="big-question">{program.question}</h2>
+      <p class="lede">Audio is the youngest ByteLite program. The aim is the same as everywhere else: a description that comes out the same every time, so it can be checked.</p>
+    </div>
+  </section>
+
+  <section class="section section-sunken" id="approach" aria-labelledby="approach-heading">
+    <div class="wrap">
+      <p class="level-label mono">Level 2 &middot; Structure, not guesswork</p>
+      <h2 id="approach-heading">One sound, several simple parts</h2>
+      <p class="lede">Any sound can be described as simpler parts added together. Switch the parts on and off and watch the shape change.</p>
+      <div class="panel wave-panel"><Waveform /></div>
+      <p class="small-print">So far the work is an architecture that passes its own structural tests. Most of its behavior is not yet defined, and there are no audio measurements yet.</p>
+    </div>
+  </section>
+
+  <ProgramEvidence programId="audio" />
+
+  <section class="section" aria-labelledby="contact-heading">
+    <div class="wrap cta-inner">
+      <h2 id="contact-heading">Working on sound?</h2>
+      <p>Early collaborators help shape what gets measured first.</p>
+      <div class="button-row">
+        <a class="button button-primary" href="/contact?type=collaboration">Discuss a collaboration</a>
+        <a class="button button-secondary" href="/research">All research</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .level-label { font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-emerald); margin-bottom: var(--space-3); }
+  .big-question { font-size: var(--text-3xl); max-width: 30ch; margin-bottom: var(--space-4); }
+  .wave-panel { margin-block: var(--space-5) var(--space-4); }
+  .limits { margin-top: var(--space-5); padding: var(--space-4) var(--space-5); border-left: 3px solid var(--tone-caution-ink); background: var(--color-surface); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .cta-inner { display: grid; gap: var(--space-4); justify-items: start; }
+  .cta-inner p { color: var(--color-ink-muted); }
+</style>

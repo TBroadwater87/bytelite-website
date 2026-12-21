@@ -144,7 +144,7 @@ test.describe('Contrast and focus', () => {
 
   test('every contact form control shows a visible focus indicator', async ({ page }) => {
     await page.goto('/contact?type=licensing');
-    for (const selector of ['#contact-name', '#contact-email', '#contact-inquiry-type', '#contact-organization', '#contact-message', '#contact-consent']) {
+    for (const selector of ['#contact-name', '#contact-email', '#contact-topic', '#contact-organization', '#contact-message', '#contact-consent']) {
       await page.locator(selector).focus();
       const hasVisibleFocusIndicator = await page.locator(selector).evaluate((element) => {
         const style = getComputedStyle(element);

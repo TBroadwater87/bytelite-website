@@ -72,7 +72,7 @@ describe('the public build discloses nothing private', () => {
 
   test('every published file is one the site requests', () => {
     const htmlText = textContents.filter(({ file }) => file.endsWith('.html')).map(({ text }) => text).join('\n');
-    const allowedTopLevelFiles = new Set(['bytelite-logo.png', 'bytelite-mark-64.png', 'bytelite-mark-256.png', 'og-default.jpg', 'robots.txt', 'site.webmanifest', 'sitemap-index.xml', 'sitemap-0.xml', '404.html', 'index.html']);
+    const allowedTopLevelFiles = new Set(['bytelite-logo.png', 'bytelite-mark-64.png', 'bytelite-mark-256.png', 'robots.txt', 'site.webmanifest', 'sitemap-index.xml', 'sitemap-0.xml', '404.html', 'index.html']);
     const unexpectedTopLevel = publishedPaths.filter((path) => !path.includes('/') && !allowedTopLevelFiles.has(path));
     const unreferencedAssets = publishedPaths
       .filter((path) => path.startsWith('_astro/') || path.startsWith('cordel/'))

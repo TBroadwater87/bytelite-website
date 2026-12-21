@@ -1,17 +1,21 @@
 ---
-import ArtFigure, { type ArtImage } from './ArtFigure.astro';
+import StructureField from './StructureField.astro';
 
 export interface Props {
   eyebrow: string;
   heading: string;
   lede?: string;
-  art?: ArtImage;
+  /** Optional signature field drawn beside the heading. */
+  motif?: 'lattice' | 'network' | 'plane' | 'wave';
+  motifLabel?: string;
+  /** Visual theme for product pages. */
+  tone?: 'default' | 'celestial';
 }
 
-const { eyebrow, heading, lede, art } = Astro.props;
+const { eyebrow, heading, lede, motif, motifLabel, tone = 'default' } = Astro.props;
 ---
 
-<section class:list={['page-intro', 'band-dark', { 'page-intro-with-art': art }]}>
+<section class:list={['page-intro', `page-intro-${tone}`, { 'page-intro-with-field': motif }]}>
   <div class="wrap page-intro-layout">
     <div class="page-intro-copy">
       <p class="eyebrow">{eyebrow}</p>
@@ -19,18 +23,35 @@ const { eyebrow, heading, lede, art } = Astro.props;
       {lede && <p class="page-lede">{lede}</p>}
       <slot />
     </div>
-    {art && <ArtFigure image={{ ...art, loadsAboveTheFold: true }} />}
+    {motif && (
+      <div class="page-intro-field">
+        <StructureField initialMode={motif} compact label={motifLabel ?? 'Decorative illustration of ordered information'} />
+      </div>
+    )}
   </div>
 </section>
 
 <style>
-  .page-intro { padding-block: var(--space-8) var(--space-7); }
-  .page-intro-layout { display: grid; gap: var(--space-6); align-items: center; }
-  .page-intro-copy { display: grid; gap: var(--space-4); min-width: 0; }
-  .page-intro h1 { max-width: 20ch; font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem); line-height: 1.05; }
-  .page-lede { font-size: var(--text-lg); max-width: 44rem; color: var(--color-ink-muted); }
-  @media (min-width: 64rem) {
-    .page-intro-with-art .page-intro-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .page-intro {
+    position: relative; overflow: hidden;
+    padding-block: var(--space-8) var(--space-7);
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, rgb(47 208 220 / 10%), transparent 60%),
+      radial-gradient(40rem 24rem at 0% 110%, rgb(61 220 151 / 7%), transparent 60%),
+      var(--color-obsidian);
+    border-bottom: 1px solid var(--color-line);
   }
-  @media (max-width: 47.99rem) { .page-intro { padding-block: var(--space-7) var(--space-6); } }
+  .page-intro-layout { display: grid; gap: var(--space-5); align-items: center; }
+  .page-intro-copy { display: grid; gap: var(--space-4); min-width: 0; }
+  .page-intro h1 { max-width: 22ch; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 4rem); line-height: 1.04; letter-spacing: -0.03em; }
+  .page-lede { font-size: var(--text-lg); max-width: 44rem; color: var(--color-ink-muted); }
+  .page-intro-field { height: 13rem; }
+  @media (min-width: 64rem) {
+    .page-intro-with-field .page-intro-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+    .page-intro-field { height: 22rem; }
+  }
+  @media (max-width: 47.99rem) {
+    .page-intro { padding-block: var(--space-6) var(--space-5); }
+    .page-intro-field { height: 10rem; }
+  }
 </style>

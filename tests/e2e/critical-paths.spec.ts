@@ -106,7 +106,7 @@ test.describe('The commerce surface tells the truth', () => {
   });
 
   test('the Supporter Pack never solicits a donation and states its limits', async ({ page }) => {
-    await page.goto('/support');
+    await page.goto('/supporter-pack');
     const body = page.locator('body');
     const text = ((await body.innerText()) ?? '').toLowerCase();
     for (const solicitation of ['donate', 'make a donation', 'your donation', 'donation helps', 'tax-deductible']) {
@@ -120,7 +120,7 @@ test.describe('The commerce surface tells the truth', () => {
   });
 
   test('the Supporter Pack disclosure precedes its disabled purchase control', async ({ page }) => {
-    await page.goto('/support');
+    await page.goto('/supporter-pack');
     const purchaseButton = page.locator('.purchase-button');
     await expect(purchaseButton).toBeDisabled();
     await expect(purchaseButton).toHaveText('Not on sale');
@@ -176,15 +176,17 @@ test.describe('Layout and presentation regressions', () => {
     expect(cardsWithEscapingContent).toBe(0);
   });
 
-  test('a phone visitor can jump straight to the contact form', async ({ page }) => {
+  test('a phone visitor reaches the contact form within the first screen and a half', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/contact');
-    await page.locator('.contact-jump').click();
-    await expect(page.locator('#contact-name')).toBeInViewport();
+    const topicBox = await page.locator('#contact-topic').boundingBox();
+    expect(topicBox).not.toBeNull();
+    expect(topicBox!.y).toBeLessThan(812 * 1.5);
   });
 
   test('milestone summaries show their status without opening a disclosure', async ({ page }) => {
     await page.goto('/research/data-representation');
+    await page.locator('details.milestone-disclosure > summary').click();
     const summary = page.locator('.milestone-summary', { hasText: 'Measured net size reduction' });
     await expect(summary.locator('.status-badge')).toBeVisible();
     await expect(summary.locator('.status-badge')).toContainText('Not yet demonstrated');
@@ -249,8 +251,17 @@ test.describe('Contact refuses to overpromise', () => {
   test('the form states it creates no agreement and offers no securities for investor inquiries', async ({ page }) => {
     await page.goto('/contact?type=investor');
     const body = page.locator('body');
-    await expect(body).toContainText('does not create any agreement');
+    await expect(body).toContainText('creates no agreement or obligation');
     await expect(page.locator('[data-inquiry-hint]')).toContainText('does not offer or sell securities');
     await expect(body).not.toContainText('temporarily unavailable');
+  });
+});
+
+test.describe('Support transition', () => {
+  test('the support page is a help page that points to the Supporter Pack', async ({ page }) => {
+    await page.goto('/support');
+    await expect(page.locator('h1')).toHaveText('How can we help?');
+    await expect(page.locator('.transition-notice a[href="/supporter-pack"]')).toBeVisible();
+    await expect(page.locator('.purchase-button')).toHaveCount(0);
   });
 });

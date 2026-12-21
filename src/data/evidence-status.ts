@@ -4,6 +4,7 @@ export type EvidenceStatus =
   | 'implemented-unverified'
   | 'internally-tested'
   | 'internally-validated'
+  | 'separately-reproduced'
   | 'independently-verified'
   | 'production-qualified'
   | 'not-yet-demonstrated'
@@ -21,69 +22,78 @@ export interface EvidenceStatusDefinition {
   evidenceScopeCeiling: EvidenceScope;
 }
 
+/**
+ * The public evidence vocabulary. Labels are short; meanings are exact.
+ * "Separately reproduced" is a repeat of a recorded result by a separate engineering review
+ * commissioned by ByteLite LLC. It is not an outside audit and never counts as external evaluation.
+ */
 export const EVIDENCE_STATUS_DEFINITIONS: readonly EvidenceStatusDefinition[] = [
   {
     status: 'research-concept',
-    label: 'Research concept',
-    meaning: 'A defined research question or intended capability. Nothing has been built for it yet.',
+    label: 'Research objective',
+    meaning: 'A defined question or intended capability. Nothing has been built for it yet.',
     tone: 'neutral',
     evidenceScopeCeiling: 'none',
   },
   {
+    status: 'not-yet-demonstrated',
+    label: 'Not yet demonstrated',
+    meaning: 'A goal that has not been shown to work. Any partial internal results are listed with it.',
+    tone: 'neutral',
+    evidenceScopeCeiling: 'internal',
+  },
+  {
     status: 'active-development',
-    label: 'Active development',
-    meaning: 'Engineering work is under way. Any internal results so far are listed with the milestone; the milestone itself is not complete.',
+    label: 'In development',
+    meaning: 'Engineering is under way. Internal results so far are listed; the milestone is not complete.',
     tone: 'progress',
     evidenceScopeCeiling: 'internal',
   },
   {
     status: 'implemented-unverified',
-    label: 'Implemented, unverified',
-    meaning:
-      'Software exists in the company source tree, but its required checks have not yet been completed and accepted.',
+    label: 'Prototype',
+    meaning: 'Software exists, but its required checks have not yet been completed and accepted.',
     tone: 'progress',
     evidenceScopeCeiling: 'internal',
   },
   {
     status: 'internally-tested',
     label: 'Internally tested',
-    meaning:
-      'Automated tests written by ByteLite LLC pass for the stated scope. Nobody outside the company has checked the result.',
+    meaning: 'Automated tests written by ByteLite LLC pass for the stated scope. Nobody outside the company has checked it.',
     tone: 'tested',
     evidenceScopeCeiling: 'internal',
   },
   {
     status: 'internally-validated',
     label: 'Internally validated',
-    meaning:
-      'Tested, and the result has also been reviewed against written acceptance criteria inside the company. Still not independent.',
+    meaning: 'Tested, and reviewed against written acceptance criteria inside the company. Still not independent.',
+    tone: 'tested',
+    evidenceScopeCeiling: 'internal',
+  },
+  {
+    status: 'separately-reproduced',
+    label: 'Separately reproduced',
+    meaning: 'A separate engineering review repeated the recorded result for the stated scope. It is not an outside audit or an external evaluation.',
     tone: 'tested',
     evidenceScopeCeiling: 'internal',
   },
   {
     status: 'independently-verified',
-    label: 'Independently verified',
-    meaning: 'Someone outside ByteLite LLC has reproduced the result under conditions they controlled.',
+    label: 'Externally evaluated',
+    meaning: 'Someone outside ByteLite LLC reproduced the result under conditions they controlled.',
     tone: 'verified',
     evidenceScopeCeiling: 'independent',
   },
   {
     status: 'production-qualified',
-    label: 'Production qualified',
+    label: 'Production validated',
     meaning: 'Shown to be dependable enough to run real workloads for real users.',
     tone: 'verified',
     evidenceScopeCeiling: 'independent',
   },
   {
-    status: 'not-yet-demonstrated',
-    label: 'Not yet demonstrated',
-    meaning: 'An intended capability that has not been shown to work. It is a goal, not a result. Any partial internal results are listed with the milestone.',
-    tone: 'neutral',
-    evidenceScopeCeiling: 'internal',
-  },
-  {
     status: 'blocked-under-review',
-    label: 'Blocked / under review',
+    label: 'Paused for review',
     meaning: 'Work is paused until an open engineering, governance or business decision is resolved.',
     tone: 'caution',
     evidenceScopeCeiling: 'none',
@@ -120,6 +130,6 @@ export const CLAIM_CLASSES: readonly ClaimClass[] = [DEMONSTRATED_CLAIM_CLASS, D
 
 export const EVIDENCE_SCOPE_LABEL: Record<EvidenceScope, string> = {
   none: 'No evidence claimed',
-  internal: 'Internal evidence only',
-  independent: 'Independent evidence',
+  internal: 'ByteLite LLC evidence only',
+  independent: 'Outside evidence',
 };

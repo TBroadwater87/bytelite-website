@@ -1,143 +1,201 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProgramCard from '../components/site/ProgramCard.astro';
-import ProofTile from '../components/site/ProofTile.astro';
-import ArtFigure from '../components/site/ArtFigure.astro';
-import ResearchRelationshipDiagram from '../components/site/ResearchRelationshipDiagram.astro';
+import StructureField from '../components/site/StructureField.astro';
+import CelestialSky from '../components/site/CelestialSky.astro';
+import StatusBadge from '../components/site/StatusBadge.astro';
 import { RESEARCH_PROGRAMS } from '../data/research-programs';
 import { HOME_PAGE_CAPABILITIES } from '../data/established-capabilities';
-import { CONSUMER_PRODUCTS, PRODUCT_AVAILABILITY_LABEL } from '../data/products';
-import { COMPANY_NAME, COMPANY_LOCATION } from '../data/company';
+import { CELESTIAL_NAME, CELESTIAL_TAGLINE } from '../data/products';
+import { COMPANY_NAME, FOUNDER_NAME, RESEARCH_BEGAN_YEAR, LEGAL_FORMATION_YEAR } from '../data/company';
+
+const TOPICS = [
+  { programId: 'data-representation', label: 'Data', motif: 'lattice' },
+  { programId: 'machine-cognition', label: 'Cognition', motif: 'network' },
+  { programId: 'vision', label: 'Vision', motif: 'plane' },
+  { programId: 'audio', label: 'Audio', motif: 'wave' },
+] as const;
+const topics = TOPICS.map((topic) => ({ ...topic, program: RESEARCH_PROGRAMS.find((program) => program.id === topic.programId)! }));
+
+const HOME_QUESTIONS: Record<string, string> = {
+  'data-representation': 'Can information be represented more efficiently while preserving every original byte?',
+  'machine-cognition': 'Can a computer explain how it reached a conclusion and recognize when information is missing?',
+  vision: 'Can computers identify structure through mathematical relationships?',
+  audio: 'Can sound be understood through its underlying structure?',
+};
+
+const WAYS_TO_WORK = [
+  { title: 'Evaluate', body: 'Test a published result under your own conditions.', href: '/contact?type=evaluation' },
+  { title: 'Collaborate', body: 'Bring a research problem that needs exact answers.', href: '/contact?type=collaboration' },
+  { title: 'Fund', body: 'Support the next round of experiments.', href: '/contact?type=funding' },
+  { title: 'Do business', body: 'Licensing, integration or a commercial idea.', href: '/partnerships' },
+  { title: 'Ask about a product', body: 'Celestial, the Compatibility app or Cordel Play.', href: '/contact?type=product' },
+];
 ---
 
 <Layout
-  title="ByteLite LLC | Exact data, traceable knowledge"
-  description="ByteLite LLC builds computing systems you can check: data that rebuilds byte for byte, and machine cognition designed to answer only from knowledge it can trace. Every result is labelled with its evidence."
+  title="ByteLite LLC | Engineering the Impossible"
+  description="ByteLite LLC is an independent technology research and software company in Helena, Montana, exploring new ways for computers to represent, understand and reason about information."
   path="/"
+  socialImage={{ path: '/og/company.jpg', widthPx: 1200, heightPx: 630, alt: 'ByteLite LLC: Engineering the Impossible.' }}
 >
-  <section class="hero band-dark">
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-field">
+      <StructureField initialMode="lattice" label="Animated field of points arranging into a structure. Decorative." />
+    </div>
     <div class="wrap hero-inner">
       <div class="hero-copy">
-      <p class="eyebrow">{COMPANY_NAME} &middot; Research and development &middot; {COMPANY_LOCATION}</p>
-      <h1>Exact data.<br />Traceable knowledge.<br /><span class="hero-accent">Designed to distinguish evidence from uncertainty.</span></h1>
-      <p class="hero-lede">
-        We build computing you can check: data that rebuilds byte for byte, and machine cognition
-        designed to answer only from knowledge it can trace.
-      </p>
-      <div class="button-row">
-        <a class="button button-primary" href="#proven">See the research evidence</a>
-        <a class="button button-secondary" href="/research/milestones">Track every milestone</a>
+        <p class="eyebrow">{COMPANY_NAME}</p>
+        <h1 id="hero-heading" class="hero-title">Engineering the <span class="signal-text">Impossible.</span></h1>
+        <p class="hero-lede">Exploring new ways for computers to represent, understand and reason about information.</p>
+        <p class="hero-sub">Independent technology research and software development from Helena, Montana.</p>
+        <div class="button-row">
+          <a class="button button-primary" href="/research">Explore Our Research</a>
+          <a class="button button-secondary" href="/products">Discover Our Products</a>
+        </div>
       </div>
-      </div>
-      <ArtFigure image={{ classification: 'Conceptual illustration', src: '/art/home-information-flow.webp', alt: 'Ribbons of blue light flowing through a transparent lattice of glass panels.', width: 1672, height: 941, caption: 'An impression of ordered information. It is not a working system.', loadsAboveTheFold: true }} />
-      <p class="hero-status">
-        The evidence below distinguishes in-house checks from a separate engineering reproduction. No product is on sale,
-        and checkout is switched off. <a href="/validation">How we label evidence</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="section" id="proven" aria-labelledby="proven-heading">
-    <div class="wrap">
-      <div class="section-heading">
-        <p class="eyebrow">Tested in-house</p>
-        <h2 id="proven-heading">Tested internally, and what is still design.</h2>
-        <p class="lede">Measured results from our own automated test runs. Each figure says exactly what it covers.</p>
-      </div>
-      <aside aria-labelledby="vision-reproduction-heading">
-        <h3 id="vision-reproduction-heading">Vision: 65,536 small images, reproduced</h3>
-        <p>A separate engineering review reproduced the recorded results for a sweep of every possible 4 × 4 black-and-white image. The result covers the calculations on synthetic inputs, not real-world object recognition.</p>
-        <p><a href="/research/visual-and-audio#vision-reproduction">Read the scope and next test</a></p>
-      </aside>
-      <ul class="proof-grid">
-        {HOME_PAGE_CAPABILITIES.map((capability) => <ProofTile capability={capability} />)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section-sunken" aria-labelledby="programs-heading">
-    <div class="wrap">
-      <div class="section-heading">
-        <p class="eyebrow">Research programs</p>
-        <h2 id="programs-heading">Three programs. One standard: show the evidence.</h2>
-      </div>
-      <div class="summary-grid">
-        {RESEARCH_PROGRAMS.map((program) => <ProgramCard program={program} />)}
+      <div class="hero-topics">
+        <p class="hero-topics-label" id="topics-label">What we are exploring</p>
+        <div class="chip-row" role="group" aria-labelledby="topics-label">
+          {topics.map((topic, index) => (
+            <button type="button" class="chip" aria-pressed={index === 0 ? 'true' : 'false'} data-field-mode={topic.motif} data-field-description={`${topic.label}: ${HOME_QUESTIONS[topic.programId]}`}>{topic.label}</button>
+          ))}
+        </div>
+        <p class="hero-topic-question" data-field-announcement aria-live="polite">Data: {HOME_QUESTIONS['data-representation']}</p>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="vision-heading">
-    <div class="wrap">
-      <div class="section-heading">
-        <p class="eyebrow">Where it is going</p>
-        <h2 id="vision-heading">How the programs fit together.</h2>
+  <section class="celestial-feature" aria-labelledby="celestial-heading">
+    <div class="wrap celestial-feature-inner">
+      <div class="celestial-feature-copy">
+        <p class="eyebrow">Coming from ByteLite</p>
+        <h2 id="celestial-heading">{CELESTIAL_NAME}</h2>
+        <p class="celestial-tagline">{CELESTIAL_TAGLINE}</p>
+        <p>Daily horoscopes and Tarot for Android, with two original illustrated decks that each tell a story. In private development; not yet available.</p>
+        <a class="button button-primary" href="/celestial">Explore Celestial</a>
       </div>
-      <ResearchRelationshipDiagram />
+      <div class="celestial-feature-art">
+        <CelestialSky variant="hero" label="Original illustration for ByteLite Celestial: a constellation over two card outlines marked with star and moon symbols." />
+      </div>
     </div>
   </section>
 
-  <section class="section section-sunken" aria-labelledby="products-heading">
+  <section class="section" aria-labelledby="exploring-heading">
     <div class="wrap">
-      <div class="products-head">
-        <h2 id="products-heading">Products</h2>
-        <a class="text-link" href="/products">All products &rarr;</a>
+      <div class="section-heading-row">
+        <h2 id="exploring-heading">The questions we are working on</h2>
+        <a class="text-link" href="/research">All research <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <ul class="product-list">
-        <li><div class="product-tile">
-          <span class="product-name">ByteLite Celestial</span>
-          <span class="product-line">An Android tarot experience in development, with two original illustrated decks.</span>
-          <span class="status-badge tone-neutral">Not on sale</span>
-        </div></li>
-        {CONSUMER_PRODUCTS.map((product) => (
+      <ol class="question-list">
+        {topics.map((topic, index) => (
           <li>
-            <a class="product-tile" href={product.href}>
-              <span class="product-name">{product.displayName}</span>
-              <span class="product-line">{product.oneLine}</span>
-              <span class="status-badge tone-neutral">{PRODUCT_AVAILABILITY_LABEL[product.availability]}</span>
+            <a class="question-item" href={topic.program.href}>
+              <span class="question-number mono">0{index + 1}</span>
+              <span class="question-topic">{topic.label}</span>
+              <span class="question-text">{HOME_QUESTIONS[topic.programId]}</span>
+              <span class="question-arrow" aria-hidden="true">&rarr;</span>
             </a>
           </li>
         ))}
-      </ul>
+      </ol>
     </div>
   </section>
 
-  <section class="section band-dark cta" aria-labelledby="cta-heading">
-    <div class="wrap cta-inner">
-      <h2 id="cta-heading">Test our claims.</h2>
-      <p>Independent evaluators, research partners and licensees: pick a result and check it under your own conditions.</p>
-      <div class="button-row">
-        <a class="button button-primary" href="/contact?type=validation-partnership">Propose an evaluation</a>
-        <a class="button button-secondary" href="/licensing">Licensing and partnerships</a>
+  <section class="section section-sunken" aria-labelledby="discoveries-heading">
+    <div class="wrap">
+      <div class="section-heading-row">
+        <h2 id="discoveries-heading">Recent discoveries</h2>
+        <a class="text-link" href="/research/milestones">Every result <span aria-hidden="true">&rarr;</span></a>
       </div>
+      <ul class="discovery-grid">
+        {HOME_PAGE_CAPABILITIES.slice(0, 3).map((record) => (
+          <li class="discovery">
+            <StatusBadge status={record.classification} />
+            <p class="discovery-question">{record.question}</p>
+            <p class="discovery-figure"><span class="signal-text">{record.figure}</span> <span>{record.figureUnit}</span></p>
+            <p class="discovery-limit"><span class="discovery-limit-label">Limits:</span> {record.scope}</p>
+            <a href={`/research/milestones#${record.milestoneId}`}>What was tested, and its limits<span class="visually-hidden">: {record.headline}</span></a>
+          </li>
+        ))}
+      </ul>
+      <p class="home-status">Most results here come from in-house testing; one Vision result has been separately reproduced, and none has yet been evaluated by an outside institution. No product is on sale, and checkout is switched off.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="inventor-heading">
+    <div class="wrap inventor">
+      <h2 id="inventor-heading">One inventor. A lifetime of questions.</h2>
+      <div class="inventor-copy">
+        <p>{COMPANY_NAME} is the independent research company of {FOUNDER_NAME} in Helena, Montana. The research began in {RESEARCH_BEGAN_YEAR}, and the company was formed in {LEGAL_FORMATION_YEAR}. Every result on this site says who checked it and how.</p>
+        <a class="text-link" href="/about">About the founder <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sunken" aria-labelledby="work-heading">
+    <div class="wrap">
+      <h2 id="work-heading">Work with ByteLite</h2>
+      <ul class="work-grid">
+        {WAYS_TO_WORK.map((way) => (
+          <li><a class="work-item" href={way.href}><span class="work-title">{way.title}</span><span class="work-body">{way.body}</span></a></li>
+        ))}
+      </ul>
     </div>
   </section>
 </Layout>
 
 <style>
-  .hero { padding-block: var(--space-9) var(--space-7); }
-  .hero-inner { display: grid; gap: var(--space-6); align-items: center; }
-  .hero-copy { display: grid; gap: var(--space-5); min-width: 0; }
-  @media (min-width: 64rem) { .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); } .hero-status { grid-column: 1 / -1; } }
-  .hero h1 { font-size: clamp(2.5rem, 1.6rem + 3.2vw, 4.25rem); line-height: 1.02; letter-spacing: -0.035em; max-width: 16ch; }
-  .hero-accent { display: block; margin-top: 0.3em; font-size: 0.5em; line-height: 1.15; letter-spacing: -0.02em; color: var(--color-accent); }
-  .hero-lede { font-size: var(--text-lg); max-width: 40rem; color: var(--color-ink-muted); }
-  .hero-status { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--color-line); font-size: var(--text-sm); color: var(--color-ink-subtle); max-width: 48rem; }
-  .hero-status a { font-weight: 600; }
-  @media (max-width: 63.99rem) {
-    .hero-inner :global(.art-figure) { order: 2; }
-    .hero-status { order: 1; margin-top: 0; }
-  }
-  @media (max-width: 47.99rem) { .hero { padding-block: var(--space-8) var(--space-6); } }
+  .hero { position: relative; overflow: hidden; background: radial-gradient(70rem 40rem at 80% 0%, rgb(11 24 48 / 90%), transparent 70%), var(--color-obsidian); border-bottom: 1px solid var(--color-line); }
+  .hero-field { position: absolute; inset: 0 0 0 auto; width: 100%; opacity: 0.55; pointer-events: none; }
+  @media (min-width: 64rem) { .hero-field { width: 62%; opacity: 1; } }
+  .hero-inner { position: relative; display: grid; gap: var(--space-6); padding-block: var(--space-7) var(--space-6); }
+  @media (min-width: 64rem) { .hero-inner { padding-block: var(--space-9) var(--space-8); min-height: min(46rem, 82vh); align-content: center; } }
+  .hero-copy { display: grid; gap: var(--space-4); max-width: 42rem; }
+  .hero-title { font-size: var(--text-hero); line-height: 0.98; letter-spacing: -0.045em; font-weight: 780; }
+  .hero-title .signal-text { display: inline-block; }
+  .hero-lede { font-size: var(--text-xl); color: var(--color-ink); max-width: 34rem; line-height: 1.35; }
+  .hero-sub { color: var(--color-ink-muted); }
+  .hero-topics { display: grid; gap: var(--space-3); max-width: 40rem; }
+  .hero-topics-label { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-ink-subtle); }
+  .hero-topic-question { color: var(--color-ink-muted); min-height: 3em; }
 
-  .products-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-4); margin-bottom: var(--space-5); }
-  .product-list { list-style: none; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
-  .product-tile { height: 100%; display: grid; gap: var(--space-2); align-content: start; justify-items: start; padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); text-decoration: none; }
-  .product-tile:hover { border-color: var(--color-ink); }
-  .product-name { font-weight: 700; font-size: var(--text-lg); color: var(--color-ink); }
-  .product-line { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .celestial-feature { background: radial-gradient(50rem 30rem at 90% 50%, rgb(15 58 58 / 55%), transparent 70%), linear-gradient(180deg, #071019, #05070a); border-bottom: 1px solid var(--color-line); }
+  .celestial-feature-inner { display: grid; gap: var(--space-5); padding-block: var(--space-6); align-items: center; }
+  @media (min-width: 56rem) { .celestial-feature-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); padding-block: var(--space-8); } }
+  .celestial-feature-copy { display: grid; gap: var(--space-3); justify-items: start; }
+  .celestial-feature-copy h2 { font-size: var(--text-3xl); }
+  .celestial-tagline { font-family: var(--font-display); font-size: var(--text-xl); color: #c9d3dc; letter-spacing: -0.01em; }
+  .celestial-feature-art { display: block; aspect-ratio: 10 / 7; }
+  @media (max-width: 55.99rem) { .celestial-feature-art { aspect-ratio: 16 / 7; } }
 
-  .cta { border-top: 0 !important; }
-  .cta-inner { display: grid; gap: var(--space-4); justify-items: start; }
-  .cta-inner p { max-width: 40rem; font-size: var(--text-md); }
+  .question-list { list-style: none; display: grid; border-top: 1px solid var(--color-line); }
+  .question-item { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-1) var(--space-4); align-items: baseline; padding: var(--space-4) 0; border-bottom: 1px solid var(--color-line); text-decoration: none; color: var(--color-ink); }
+  .question-item:hover .question-text { color: var(--color-ink); }
+  .question-item:hover .question-arrow { transform: translateX(4px); color: var(--color-accent); }
+  .question-number { color: var(--color-emerald); font-size: var(--text-sm); grid-row: span 2; }
+  .question-topic { font-weight: 700; font-size: var(--text-sm); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-teal); }
+  .question-text { grid-column: 2; font-size: var(--text-lg); color: var(--color-ink-muted); font-family: var(--font-display); }
+  .question-arrow { grid-column: 3; grid-row: 1 / span 2; align-self: center; transition: transform var(--motion-quick); color: var(--color-ink-subtle); }
+
+  .discovery-grid { list-style: none; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .discovery { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+  .discovery-question { color: var(--color-ink); font-weight: 600; }
+  .discovery-figure { display: grid; }
+  .discovery-figure .signal-text { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 760; letter-spacing: -0.03em; line-height: 1.05; }
+  .discovery-figure span:last-child { font-size: var(--text-sm); color: var(--color-ink-subtle); }
+  .discovery a { font-weight: 650; font-size: var(--text-sm); }
+  .discovery-limit { color: var(--color-ink-muted); font-size: var(--text-sm); border-left: 2px solid var(--color-emerald); padding-left: var(--space-3); }
+  .discovery-limit-label { font-weight: 650; color: var(--color-ink); }
+  .home-status { margin-top: var(--space-5); max-width: 62ch; color: var(--color-ink-muted); font-size: var(--text-sm); }
+
+  .inventor { display: grid; gap: var(--space-4); }
+  @media (min-width: 56rem) { .inventor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+  .inventor h2 { font-size: var(--text-3xl); max-width: 16ch; }
+  .inventor-copy { display: grid; gap: var(--space-3); font-size: var(--text-lg); color: var(--color-ink-muted); }
+
+  .work-grid { list-style: none; display: grid; gap: var(--space-3); margin-top: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .work-item { display: grid; gap: var(--space-1); height: 100%; padding: var(--space-4) var(--space-5); border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg); text-decoration: none; background: rgb(255 255 255 / 1.5%); }
+  .work-item:hover { border-color: var(--color-accent); background: rgb(95 227 200 / 5%); }
+  .work-title { font-weight: 700; color: var(--color-ink); }
+  .work-body { font-size: var(--text-sm); color: var(--color-ink-muted); }
 </style>

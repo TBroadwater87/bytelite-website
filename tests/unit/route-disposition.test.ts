@@ -17,15 +17,19 @@ const CANONICAL_ROUTES = [
   '/research',
   '/research/machine-cognition',
   '/research/data-representation',
-  '/research/visual-and-audio',
+  '/research/vision',
+  '/research/audio',
   '/research/milestones',
   '/research/approaches-to-ai',
   '/validation',
   '/products',
+  '/celestial',
   '/compatibility-app',
   '/cordel-play',
   '/founder-access',
   '/support',
+  '/supporter-pack',
+  '/partnerships',
   '/licensing',
   '/about',
   '/contact',
@@ -40,6 +44,8 @@ const CANONICAL_ROUTES = [
 const RETIRED_ROUTE_FAMILIES = ['/how-it-works', '/architecture', '/progress', '/technologies', '/company', '/preorder', '/marketing'];
 
 const HISTORICAL_URLS_REQUIRING_A_DISPOSITION = [
+  '/research/visual-and-audio',
+  '/support-us',
   '/how-it-works',
   '/architecture',
   '/architecture/integration-map',
@@ -229,7 +235,7 @@ describe('built output', () => {
       expect(paths).not.toContain(undiscoverable);
     }
     for (const path of paths) expect(CANONICAL_ROUTES).toContain(path);
-    expect(paths.length).toBe(18);
+    expect(paths.length).toBe(22);
   });
 
   test.skipIf(!built)('robots.txt points at the sitemap', () => {

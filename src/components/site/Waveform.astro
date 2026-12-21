@@ -1,0 +1,74 @@
+---
+/**
+ * A sound wave built from simple parts, drawn in the browser. It illustrates the general idea that
+ * a sound can be described by its structure. It is standard signal arithmetic, not ByteLite audio
+ * research, and makes no claim about speech or music.
+ */
+const PARTS = [
+  { id: 'low', label: 'Low tone', frequency: 1, amplitude: 1 },
+  { id: 'middle', label: 'Middle tone', frequency: 3, amplitude: 0.45 },
+  { id: 'high', label: 'High tone', frequency: 7, amplitude: 0.22 },
+] as const;
+const WIDTH = 640;
+const HEIGHT = 180;
+
+function path(active: readonly string[]): string {
+  const points: string[] = [];
+  for (let x = 0; x <= WIDTH; x += 4) {
+    const t = (x / WIDTH) * Math.PI * 2 * 2;
+    let y = 0;
+    for (const part of PARTS) if (active.includes(part.id)) y += Math.sin(t * part.frequency) * part.amplitude;
+    points.push(`${x},${(HEIGHT / 2 - y * 48).toFixed(1)}`);
+  }
+  return `M${points.join(' L')}`;
+}
+const initial = PARTS.map((part) => part.id);
+---
+
+<div class="waveform" data-waveform data-parts={JSON.stringify(PARTS)}>
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="A wave made by adding three simple tones together." preserveAspectRatio="none">
+    <line x1="0" x2={WIDTH} y1={HEIGHT / 2} y2={HEIGHT / 2} class="waveform-axis" />
+    <path d={path(initial)} class="waveform-path" data-waveform-path />
+  </svg>
+  <div class="chip-row" role="group" aria-label="Tones included in the wave">
+    {PARTS.map((part) => (
+      <button type="button" class="chip" aria-pressed="true" data-part={part.id}>{part.label}</button>
+    ))}
+  </div>
+  <p class="illustration-label">Browser illustration. Switch the tones on and off to see one sound described as a sum of simpler parts. This is textbook signal arithmetic, not ByteLite audio research.</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-waveform]')) {
+    root.dataset.enhanced = 'true';
+    const parts = JSON.parse(root.dataset.parts ?? '[]') as { id: string; frequency: number; amplitude: number }[];
+    const pathElement = root.querySelector<SVGPathElement>('[data-waveform-path]');
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-part]'));
+    const WIDTH = 640, HEIGHT = 180;
+    function draw() {
+      const active = chips.filter((chip) => chip.getAttribute('aria-pressed') === 'true').map((chip) => chip.dataset.part);
+      const points: string[] = [];
+      for (let x = 0; x <= WIDTH; x += 4) {
+        const t = (x / WIDTH) * Math.PI * 4;
+        let y = 0;
+        for (const part of parts) if (active.includes(part.id)) y += Math.sin(t * part.frequency) * part.amplitude;
+        points.push(`${x},${(HEIGHT / 2 - y * 48).toFixed(1)}`);
+      }
+      pathElement?.setAttribute('d', `M${points.join(' L')}`);
+    }
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        draw();
+      });
+    }
+  }
+</script>
+
+<style>
+  .waveform:not([data-enhanced='true']) .chip-row { display: none; }
+  .waveform { display: grid; gap: var(--space-4); }
+  .waveform svg { width: 100%; height: 11rem; background: var(--color-surface-sunken); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+  .waveform-axis { stroke: var(--color-line-strong); stroke-width: 1; }
+  .waveform-path { fill: none; stroke: var(--color-teal); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+</style>

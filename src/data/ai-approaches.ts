@@ -197,8 +197,8 @@ export const APPROACH_COMPARISON: readonly ApproachComparisonRow[] = [
   {
     topic: 'Governance',
     typicalMainstream:
-      'Behaviour is shaped by training with human or AI feedback, plus policy filters around the model.',
-    alsoFoundInMainstream: 'Organisational risk-management frameworks applied to the whole system.',
+      'Behavior is shaped by training with human or AI feedback, plus policy filters around the model.',
+    alsoFoundInMainstream: 'Organizational risk-management frameworks applied to the whole system.',
     machineCognitionToday:
       'Parts of a governed processing path exist and pass internal tests. Complete governance has not been demonstrated, so public use stays disabled.',
     machineCognitionIntended:

@@ -1,5 +1,5 @@
 ---
-import { PRIMARY_LINKS, RESEARCH_MENU } from '../data/navigation';
+import { PRIMARY_LINKS, PRODUCTS_MENU, RESEARCH_MENU, type NavigationGroup } from '../data/navigation';
 
 export interface Props {
   currentPath: string;
@@ -8,74 +8,67 @@ export interface Props {
 const { currentPath } = Astro.props;
 const normalizedCurrentPath = currentPath === '/' ? '/' : currentPath.replace(/\/$/, '');
 
-const PRODUCT_SECTION_PATHS = ['/compatibility-app', '/cordel-play', '/founder-access', '/support'];
+const PRODUCT_SECTION_PATHS = ['/products', '/celestial', '/compatibility-app', '/cordel-play', '/founder-access', '/supporter-pack'];
+const PARTNERSHIP_SECTION_PATHS = ['/partnerships', '/licensing'];
 
-function isCurrentSection(href: string): boolean {
-  if (href === '/') return normalizedCurrentPath === '/';
-  if (href === '/products' && PRODUCT_SECTION_PATHS.includes(normalizedCurrentPath)) return true;
-  return normalizedCurrentPath === href || normalizedCurrentPath.startsWith(`${href}/`);
+function groupIsCurrent(group: NavigationGroup): boolean {
+  if (group.href === '/products') return PRODUCT_SECTION_PATHS.includes(normalizedCurrentPath);
+  if (normalizedCurrentPath === '/research/milestones') return false;
+  return normalizedCurrentPath.startsWith('/research') || normalizedCurrentPath === '/validation';
 }
 
-const researchSectionIsCurrent = normalizedCurrentPath.startsWith('/research');
+function linkIsCurrent(href: string): boolean {
+  if (href === '/partnerships') return PARTNERSHIP_SECTION_PATHS.includes(normalizedCurrentPath);
+  return normalizedCurrentPath === href;
+}
+
+const MENU_GROUPS = [PRODUCTS_MENU, RESEARCH_MENU].map((group) => ({ ...group, menuId: `${group.label.toLowerCase()}-menu` }));
 ---
 
 <header class="site-header" data-site-header>
   <div class="wrap header-bar">
     <a href="/" class="brand" aria-label="ByteLite LLC home">
-      <img src="/bytelite-mark-64.png" alt="" width="32" height="32" />
-      <span class="brand-name">ByteLite <span class="brand-suffix">LLC</span></span>
+      <img src="/bytelite-mark-64.png" alt="" width="40" height="40" />
+      <span class="brand-name">ByteLite<span class="brand-suffix"> LLC</span></span>
     </a>
 
-    <button
-      type="button"
-      class="menu-toggle"
-      aria-expanded="false"
-      aria-controls="site-navigation"
-      data-menu-toggle
-    >
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
+      <span class="menu-toggle-bars" aria-hidden="true"></span>
       <span class="menu-toggle-label">Menu</span>
     </button>
 
     <nav id="site-navigation" class="site-navigation" aria-label="Primary" data-site-navigation>
       <ul class="navigation-list">
-        <li class="navigation-item navigation-item-group">
-          <div class="group-heading">
-            <a
-              href="/research"
-              class:list={['navigation-link', { 'is-current': researchSectionIsCurrent }]}
-              aria-current={normalizedCurrentPath === '/research' ? 'page' : undefined}
-            >{RESEARCH_MENU.label}</a>
-            <button
-              type="button"
-              class="group-toggle"
-              aria-expanded="false"
-              aria-controls="research-menu"
-              data-group-toggle
-            >
-              <span class="visually-hidden">Show research pages</span>
-              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
-            </button>
-          </div>
-          <ul id="research-menu" class="group-menu" data-group-menu>
-            {RESEARCH_MENU.links.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="group-menu-link"
-                  aria-current={normalizedCurrentPath === link.href ? 'page' : undefined}
-                >
-                  <span class="group-menu-title">{link.label}</span>
-                  {link.description && <span class="group-menu-description">{link.description}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </li>
+        {MENU_GROUPS.map((group) => (
+          <li class="navigation-item navigation-item-group" data-menu-group>
+            <div class="group-heading">
+              <a
+                href={group.href}
+                class:list={['navigation-link', { 'is-current': groupIsCurrent(group) }]}
+                aria-current={normalizedCurrentPath === group.href ? 'page' : undefined}
+              >{group.label}</a>
+              <button type="button" class="group-toggle" aria-expanded="false" aria-controls={group.menuId} data-group-toggle>
+                <span class="visually-hidden">Show {group.label.toLowerCase()} pages</span>
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+              </button>
+            </div>
+            <ul id={group.menuId} class="group-menu" data-group-menu>
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} class="group-menu-link" aria-current={normalizedCurrentPath === link.href ? 'page' : undefined}>
+                    <span class="group-menu-title">{link.label}{link.badge && <span class="menu-badge">{link.badge}</span>}</span>
+                    {link.description && <span class="group-menu-description">{link.description}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
         {PRIMARY_LINKS.map((link) => (
           <li class="navigation-item">
             <a
               href={link.href}
-              class:list={['navigation-link', { 'is-current': isCurrentSection(link.href) }]}
+              class:list={['navigation-link', { 'is-current': linkIsCurrent(link.href) }]}
               aria-current={normalizedCurrentPath === link.href ? 'page' : undefined}
             >{link.label}</a>
           </li>
@@ -88,29 +81,33 @@ const researchSectionIsCurrent = normalizedCurrentPath.startsWith('/research');
   </div>
 </header>
 
+<noscript><style is:inline>@media (max-width: 63.99rem) { .site-header .site-navigation { display: block !important; } .site-header .menu-toggle { display: none !important; } }</style></noscript>
+
 <script>
   const header = document.querySelector<HTMLElement>('[data-site-header]');
   const mobileMenuToggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const navigation = header?.querySelector<HTMLElement>('[data-site-navigation]');
-  const researchMenuToggle = header?.querySelector<HTMLButtonElement>('[data-group-toggle]');
-  const researchMenu = header?.querySelector<HTMLElement>('[data-group-menu]');
   const mobileMenuToggleLabel = mobileMenuToggle?.querySelector<HTMLElement>('.menu-toggle-label');
+  const groups = Array.from(header?.querySelectorAll<HTMLElement>('[data-menu-group]') ?? []).map((element) => ({
+    element,
+    toggle: element.querySelector<HTMLButtonElement>('[data-group-toggle]')!,
+  }));
 
   function setExpanded(control: HTMLButtonElement | null | undefined, expanded: boolean) {
     control?.setAttribute('aria-expanded', String(expanded));
   }
 
-  function closeResearchMenu() {
-    setExpanded(researchMenuToggle, false);
+  function closeGroups(except?: HTMLButtonElement) {
+    for (const group of groups) if (group.toggle !== except) setExpanded(group.toggle, false);
   }
 
   function closeMobileMenu() {
     setExpanded(mobileMenuToggle, false);
     if (mobileMenuToggleLabel) mobileMenuToggleLabel.textContent = 'Menu';
-    closeResearchMenu();
+    closeGroups();
   }
 
-  if (header && mobileMenuToggle && navigation && researchMenuToggle && researchMenu) {
+  if (header && mobileMenuToggle && navigation && groups.length > 0) {
     header.dataset.enhanced = 'true';
 
     mobileMenuToggle.addEventListener('click', () => {
@@ -119,16 +116,25 @@ const researchSectionIsCurrent = normalizedCurrentPath.startsWith('/research');
       if (mobileMenuToggleLabel) mobileMenuToggleLabel.textContent = willOpen ? 'Close' : 'Menu';
     });
 
-    researchMenuToggle.addEventListener('click', () => {
-      const willOpen = researchMenuToggle.getAttribute('aria-expanded') !== 'true';
-      setExpanded(researchMenuToggle, willOpen);
-    });
+    for (const group of groups) {
+      group.toggle.addEventListener('click', () => {
+        const willOpen = group.toggle.getAttribute('aria-expanded') !== 'true';
+        closeGroups(group.toggle);
+        setExpanded(group.toggle, willOpen);
+      });
+      group.element.addEventListener('focusout', (event) => {
+        const nextFocus = event.relatedTarget;
+        if (nextFocus instanceof Node && group.element.contains(nextFocus)) return;
+        setExpanded(group.toggle, false);
+      });
+    }
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (researchMenuToggle.getAttribute('aria-expanded') === 'true') {
-        closeResearchMenu();
-        researchMenuToggle.focus();
+      const openGroup = groups.find((group) => group.toggle.getAttribute('aria-expanded') === 'true');
+      if (openGroup) {
+        setExpanded(openGroup.toggle, false);
+        openGroup.toggle.focus();
       } else if (mobileMenuToggle.getAttribute('aria-expanded') === 'true') {
         closeMobileMenu();
         mobileMenuToggle.focus();
@@ -137,14 +143,8 @@ const researchSectionIsCurrent = normalizedCurrentPath.startsWith('/research');
 
     document.addEventListener('click', (event) => {
       if (!(event.target instanceof Node)) return;
-      if (!researchMenu.parentElement?.contains(event.target)) closeResearchMenu();
+      for (const group of groups) if (!group.element.contains(event.target)) setExpanded(group.toggle, false);
       if (!header.contains(event.target)) closeMobileMenu();
-    });
-
-    researchMenu.parentElement?.addEventListener('focusout', (event) => {
-      const nextFocus = event.relatedTarget;
-      if (nextFocus instanceof Node && researchMenu.parentElement?.contains(nextFocus)) return;
-      closeResearchMenu();
     });
   }
 </script>
@@ -152,67 +152,74 @@ const researchSectionIsCurrent = normalizedCurrentPath.startsWith('/research');
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 100;
-    background: color-mix(in srgb, var(--color-canvas) 94%, transparent);
-    backdrop-filter: saturate(1.4) blur(10px);
+    background: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+    backdrop-filter: saturate(1.3) blur(14px);
+    -webkit-backdrop-filter: saturate(1.3) blur(14px);
     border-bottom: 1px solid var(--color-line);
   }
-  .header-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 4rem; }
-  .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink); text-decoration: none; flex-shrink: 0; }
-  .brand img { border-radius: var(--radius-sm); box-shadow: 0 0 0 1px var(--color-line-strong); }
-  .brand-name { font-weight: 700; letter-spacing: -0.01em; }
-  .brand-suffix { font-weight: 500; color: var(--color-ink-subtle); }
+  .header-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 4.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--color-ink); text-decoration: none; flex-shrink: 0; min-height: 2.75rem; }
+  .brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 1px rgb(61 220 151 / 30%), 0 6px 20px -8px rgb(47 208 220 / 60%); }
+  .brand-name { font-family: var(--font-display); font-weight: 750; font-size: 1.2rem; letter-spacing: -0.02em; }
+  .brand-suffix { font-weight: 500; color: var(--color-ink-subtle); font-size: 0.95rem; }
 
   .menu-toggle { display: none; }
   .navigation-list { display: flex; align-items: center; gap: var(--space-1); list-style: none; }
   .navigation-item { position: relative; }
   .navigation-link {
     display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-3);
-    color: var(--color-ink-muted); text-decoration: none; font-size: var(--text-sm); font-weight: 500; border-radius: var(--radius-md);
+    color: var(--color-ink-muted); text-decoration: none; font-size: var(--text-sm); font-weight: 550; border-radius: var(--radius-md);
   }
-  .navigation-link:hover { color: var(--color-ink); background: var(--color-surface-sunken); }
-  .navigation-link.is-current { color: var(--color-ink); box-shadow: inset 0 -2px 0 var(--color-ink); border-radius: 0; }
+  .navigation-link:hover { color: var(--color-ink); }
+  .navigation-link.is-current { color: var(--color-ink); box-shadow: inset 0 -2px 0 var(--color-emerald); border-radius: 0; }
   .group-heading { display: flex; align-items: center; }
   .group-toggle {
-    display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: calc(-1 * var(--space-2));
-    background: none; border: 0; color: var(--color-ink-muted); cursor: pointer; border-radius: var(--radius-md);
+    display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-left: calc(-1 * var(--space-3));
+    background: none; border: 0; color: var(--color-ink-subtle); cursor: pointer; border-radius: var(--radius-md);
   }
-  .group-toggle:hover { color: var(--color-ink); background: var(--color-surface-sunken); }
+  .group-toggle:hover { color: var(--color-ink); }
+  .group-toggle svg { transition: transform var(--motion-quick); }
   .group-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
   .group-menu {
     list-style: none; display: none;
-    position: absolute; top: calc(100% + var(--space-1)); left: 0; width: 22rem;
-    background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-raised); padding: var(--space-2);
+    position: absolute; top: calc(100% + var(--space-2)); left: 0; width: 22rem;
+    background: var(--color-surface-raised); border: 1px solid var(--color-line-strong); border-radius: var(--radius-lg);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 80%); padding: var(--space-2);
   }
   .group-heading:has(.group-toggle[aria-expanded='true']) + .group-menu { display: grid; }
   .group-menu-link { display: grid; gap: 0.1rem; padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); text-decoration: none; }
-  .group-menu-link:hover { background: var(--color-surface-sunken); }
-  .group-menu-link[aria-current='page'] { background: var(--color-surface-sunken); }
-  .group-menu-title { color: var(--color-ink); font-weight: 600; font-size: var(--text-sm); }
+  .group-menu-link:hover, .group-menu-link[aria-current='page'] { background: rgb(61 220 151 / 8%); }
+  .group-menu-title { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink); font-weight: 650; font-size: var(--text-sm); }
   .group-menu-description { color: var(--color-ink-subtle); font-size: var(--text-xs); }
-  .navigation-item-contact { margin-left: var(--space-2); }
-  .contact-button { min-height: 2.75rem; }
+  .menu-badge { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 0 0.35rem; border: 1px solid var(--tone-caution-line); color: var(--tone-caution-ink); border-radius: var(--radius-sm); }
+  .navigation-item-contact { margin-left: var(--space-3); }
+  .contact-button { min-height: 2.75rem; padding-inline: var(--space-5); }
   .contact-button[aria-current='page'] { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
   @media (max-width: 63.99rem) {
     .header-bar { flex-wrap: wrap; }
-    .site-header[data-enhanced='true'] .menu-toggle {
-      display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-4);
-      background: var(--color-surface); border: 1px solid var(--color-input-border); border-radius: var(--radius-md);
-      font: inherit; font-weight: 600; font-size: var(--text-sm); color: var(--color-ink); cursor: pointer;
+    /* Collapsed from first paint so enhancement causes no layout shift; <noscript> below restores the open list. */
+    .menu-toggle {
+      display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; padding: 0 var(--space-4);
+      background: rgb(255 255 255 / 3%); border: 1px solid var(--color-line-strong); border-radius: var(--radius-pill);
+      font: inherit; font-weight: 650; font-size: var(--text-sm); color: var(--color-ink); cursor: pointer;
     }
+    .menu-toggle-bars, .menu-toggle-bars::before { display: block; width: 14px; height: 2px; background: currentColor; border-radius: 2px; position: relative; }
+    .menu-toggle-bars::before { content: ''; position: absolute; top: 5px; left: 0; }
+    .menu-toggle-bars { top: -2px; }
     .site-navigation { width: 100%; }
-    .site-header[data-enhanced='true'] .site-navigation { display: none; }
-    .site-header[data-enhanced='true']:has(.menu-toggle[aria-expanded='true']) .site-navigation { display: block; }
+    .site-navigation { display: none; }
+    .site-header:has(.menu-toggle[aria-expanded='true']) .site-navigation { display: block; }
     .site-header:has(.menu-toggle[aria-expanded='true']) { background: var(--color-canvas); backdrop-filter: none; }
-    .site-header:has(.menu-toggle[aria-expanded='true']) .site-navigation { max-height: calc(100dvh - 4rem); overflow-y: auto; overscroll-behavior: contain; }
-    .navigation-list { flex-direction: column; align-items: stretch; gap: 0; padding-bottom: var(--space-4); }
-    .navigation-link { width: 100%; padding: 0 var(--space-2); font-size: var(--text-base); }
-    .navigation-link.is-current { box-shadow: inset 3px 0 0 var(--color-ink); padding-left: var(--space-3); }
+    .site-header:has(.menu-toggle[aria-expanded='true']) .site-navigation { max-height: calc(100dvh - 4.25rem); overflow-y: auto; overscroll-behavior: contain; }
+    .navigation-list { flex-direction: column; align-items: stretch; gap: 0; padding-bottom: var(--space-5); }
+    .navigation-item { border-top: 1px solid var(--color-line); }
+    .navigation-link { width: 100%; padding: 0 var(--space-2); font-size: var(--text-base); min-height: 3rem; }
+    .navigation-link.is-current { box-shadow: inset 3px 0 0 var(--color-emerald); padding-left: var(--space-3); }
     .group-heading { justify-content: space-between; }
-    .group-menu { position: static; width: auto; box-shadow: none; border: 0; padding: 0 0 var(--space-2) var(--space-3); background: transparent; }
+    .group-menu { position: static; width: auto; box-shadow: none; border: 0; padding: 0 0 var(--space-3) var(--space-2); background: transparent; }
     .site-header:not([data-enhanced='true']) .group-menu { display: grid; }
-    .navigation-item-contact { margin: var(--space-3) 0 0; }
+    .navigation-item-contact { margin: var(--space-4) 0 0; border-top: 0; }
     .contact-button { width: 100%; }
   }
 </style>

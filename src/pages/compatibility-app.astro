@@ -11,6 +11,8 @@ const product = consumerProduct('compatibility-app');
   title={`${product.displayName} | ${COMPANY_NAME}`}
   description={`${product.displayName} is a privacy-focused compatibility application from ${COMPANY_NAME}. It is in private development and has not been publicly released.`}
   path="/compatibility-app"
+  breadcrumb={[{ name: 'Products', path: '/products' }, { name: 'Compatibility app', path: '/compatibility-app' }]}
+  socialImage={{ path: '/og/products.jpg', widthPx: 1200, heightPx: 630, alt: 'Products from ByteLite LLC.' }}
 >
   <PageIntro eyebrow={product.category} heading={product.displayName} lede={product.oneLine}>
     <p><span class="status-badge tone-neutral">{PRODUCT_AVAILABILITY_LABEL[product.availability]}</span></p>

@@ -1,0 +1,76 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageIntro from '../../components/site/PageIntro.astro';
+import LevelNav from '../../components/site/LevelNav.astro';
+import VisionGrid from '../../components/site/VisionGrid.astro';
+import ProgramEvidence from '../../components/site/ProgramEvidence.astro';
+import { researchProgram } from '../../data/research-programs';
+import { COMPANY_NAME } from '../../data/company';
+
+const program = researchProgram('vision');
+
+const FACT_LAYERS = [
+  { label: 'Mathematical fact', body: 'A 4 x 4 grid has 16 squares. Each is black or white, so there are 2 to the power 16 = 65,536 possible images. That is arithmetic, true for anyone.' },
+  { label: 'Browser interaction', body: 'The grid on this page counts, numbers and mirror-checks whatever you draw, using simple arithmetic on your device. It is not ByteLite Vision.' },
+  { label: 'Recorded result', body: 'What ByteLite Vision actually measured, who reproduced it and its limits are listed under Level 3, apart from this illustration.' },
+];
+---
+
+<Layout
+  title={`Vision Research | ${COMPANY_NAME}`}
+  description="ByteLite LLC Vision research: describing the structure of images in exact, repeatable terms. Every possible 4 x 4 black-and-white image measured, with the recorded results separately reproduced."
+  path="/research/vision"
+  socialImage={{ path: '/og/vision.jpg', widthPx: 1200, heightPx: 630, alt: 'ByteLite Vision research: 65,536 possible 4 x 4 images.' }}
+  breadcrumb={[{ name: 'Research', path: '/research' }, { name: 'Vision', path: '/research/vision' }]}
+>
+  <PageIntro eyebrow="Research / Vision" heading="The structure of an image, exactly." lede={program.plain} motif="plane" motifLabel="Decorative illustration of points arranged on a plane." />
+  <LevelNav />
+
+  <section class="section" id="question" aria-labelledby="question-heading">
+    <div class="wrap">
+      <p class="level-label mono">Level 1 &middot; The question</p>
+      <h2 id="question-heading" class="big-question">{program.question}</h2>
+      <p class="lede">Start with a world small enough to count completely. If a method behaves the same way on every possible case there, it earns a test on larger ones.</p>
+    </div>
+  </section>
+
+  <section class="section section-sunken" id="approach" aria-labelledby="approach-heading">
+    <div class="wrap">
+      <p class="level-label mono">Level 2 &middot; Try the small world</p>
+      <h2 id="approach-heading">Sixteen squares. 65,536 images.</h2>
+      <p class="lede">Draw on the grid. Every drawing you can make is one of exactly 65,536.</p>
+      <div class="panel grid-panel"><VisionGrid /></div>
+      <ul class="fact-layers">
+        {FACT_LAYERS.map((layer) => <li><p class="fact-layer-label mono">{layer.label}</p><p>{layer.body}</p></li>)}
+      </ul>
+      <p class="small-print">Newer preliminary experiments distinguished some image pairs that the comparison methods under test treated as identical. That work is not yet a recorded result.</p>
+    </div>
+  </section>
+
+  <span id="vision-reproduction" class="anchor-target" aria-hidden="true"></span>
+  <ProgramEvidence programId="vision" />
+
+  <section class="section" aria-labelledby="contact-heading">
+    <div class="wrap cta-inner">
+      <h2 id="contact-heading">Test it on your terms.</h2>
+      <p>Researchers who want to reproduce or extend a Vision result are welcome to get in touch.</p>
+      <div class="button-row">
+        <a class="button button-primary" href="/contact?type=evaluation">Propose an evaluation</a>
+        <a class="button button-secondary" href="/research/audio">Next: Audio research</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .level-label { font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-emerald); margin-bottom: var(--space-3); }
+  .big-question { font-size: var(--text-3xl); max-width: 30ch; margin-bottom: var(--space-4); }
+  .grid-panel { margin-block: var(--space-5); scroll-margin-top: 6rem; }
+  .fact-layers { list-style: none; display: grid; gap: var(--space-4); margin-bottom: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+  .fact-layers li { display: grid; gap: var(--space-2); align-content: start; padding-top: var(--space-3); border-top: 2px solid var(--color-teal); }
+  .fact-layers li p:last-child { color: var(--color-ink-muted); font-size: var(--text-sm); }
+  .fact-layer-label { font-size: var(--text-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-ink); }
+  .limits { margin-top: var(--space-5); padding: var(--space-4) var(--space-5); border-left: 3px solid var(--tone-caution-ink); background: var(--color-surface); border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .cta-inner { display: grid; gap: var(--space-4); justify-items: start; }
+  .cta-inner p { color: var(--color-ink-muted); }
+</style>

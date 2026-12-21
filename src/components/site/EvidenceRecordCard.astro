@@ -1,0 +1,67 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import type { EstablishedCapability } from '../../data/established-capabilities';
+import { researchProgram } from '../../data/research-programs';
+
+export interface Props {
+  record: EstablishedCapability;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Full shows scope, review and next experiment. */
+  detail?: 'summary' | 'full' | 'compact';
+}
+
+const { record, headingLevel = 'h3', detail = 'summary' } = Astro.props;
+const Heading = headingLevel;
+const program = researchProgram(record.programId);
+---
+
+<article class="evidence-card" data-detail={detail} id={`record-${record.id}`} data-program={record.programId} data-classification={record.classification}>
+  <div class="evidence-card-top">
+    <p class="evidence-card-program">{program.name}</p>
+    <StatusBadge status={record.classification} />
+  </div>
+  {detail !== 'compact' && <p class="evidence-card-question">{record.question}</p>}
+  <p class="evidence-card-figure"><span class="signal-text">{record.figure}</span> <span class="evidence-card-unit">{record.figureUnit}</span></p>
+  <Heading class="evidence-card-headline">{record.headline}</Heading>
+  <p class="evidence-card-statement">{record.statement}</p>
+  {detail !== 'compact' && <p class="evidence-card-why"><span>Why it matters:</span> {record.whyItMatters}</p>}
+  <p class="evidence-card-scope"><span>Limits:</span> {record.scope}</p>
+  <p class="evidence-card-meta mono"><time datetime={record.dateSort}>{record.dateLabel}</time> &middot; {record.reviewRelationship}</p>
+  {detail !== 'summary' ? (
+    <details class="more">
+      <summary>Next experiment<span class="visually-hidden">: {record.headline}</span></summary>
+      <p class="evidence-card-next">{record.nextExperiment}</p>
+      <p><a class="evidence-card-link" href={`/research/milestones#${record.milestoneId}`}>See the milestone<span class="visually-hidden">: {record.headline}</span> <span aria-hidden="true">&rarr;</span></a></p>
+    </details>
+  ) : (
+    <a class="evidence-card-link" href={`/research/milestones#${record.milestoneId}`}>See the full record<span class="visually-hidden">: {record.headline}</span> <span aria-hidden="true">&rarr;</span></a>
+  )}
+</article>
+
+<style>
+  .evidence-card {
+    display: grid; gap: var(--space-3); align-content: start; padding: var(--space-5);
+    background: linear-gradient(180deg, rgb(255 255 255 / 2.5%), transparent 40%), var(--color-surface);
+    border: 1px solid var(--color-line); border-radius: var(--radius-lg);
+  }
+  .evidence-card:target { border-color: var(--color-accent); }
+  .evidence-card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); }
+  .evidence-card-program { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-emerald); }
+  .evidence-card-question { color: var(--color-ink-muted); font-style: italic; }
+  .evidence-card-figure { display: grid; gap: 0.1rem; }
+  .evidence-card-figure .signal-text { font-family: var(--font-display); font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1; }
+  .evidence-card-unit { font-size: var(--text-sm); color: var(--color-ink-subtle); }
+  .evidence-card-headline { font-family: var(--font-text); font-size: var(--text-lg); font-weight: 650; }
+  .evidence-card-statement { color: var(--color-ink-muted); }
+  .evidence-card-why, .evidence-card-scope { font-size: var(--text-sm); color: var(--color-ink-muted); }
+  .evidence-card-why span, .evidence-card-scope span { color: var(--color-ink); font-weight: 600; }
+  .evidence-card-meta { font-size: var(--text-xs); color: var(--color-ink-subtle); }
+  .evidence-card-next { font-size: var(--text-sm); color: var(--color-ink-muted); padding-block: var(--space-2); }
+  .evidence-card-link { font-weight: 650; font-size: var(--text-sm); margin-top: auto; }
+</style>
+<style>
+  @media (max-width: 47.99rem) {
+    .evidence-card { padding: var(--space-4); gap: var(--space-2); }
+    .evidence-card[data-detail='compact'] .evidence-card-statement { font-size: var(--text-sm); }
+  }
+</style>

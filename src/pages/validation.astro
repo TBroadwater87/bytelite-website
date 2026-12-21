@@ -12,7 +12,7 @@ const EVALUATION_REQUIREMENTS = [
   'A specific published claim to test, chosen from the milestone record.',
   'Inputs and acceptance criteria agreed in writing before any run.',
   'Conditions controlled by the evaluator, with results reported by the evaluator.',
-  'No disclosure of proprietary methods. An evaluation tests observable behaviour.',
+  'No disclosure of proprietary methods. An evaluation tests observable behavior.',
 ];
 ---
 
@@ -20,11 +20,13 @@ const EVALUATION_REQUIREMENTS = [
   title={`Validation | ${COMPANY_NAME}`}
   description="How ByteLite LLC classifies evidence, the current evidence for every public milestone, and how to propose an independent evaluation."
   path="/validation"
+  breadcrumb={[{ name: 'Research', path: '/research' }, { name: 'Validation', path: '/validation' }]}
+  socialImage={{ path: '/og/validation.jpg', widthPx: 1200, heightPx: 630, alt: 'How ByteLite labels evidence.' }}
 >
   <PageIntro
     eyebrow="Validation"
     heading="What has been shown, and by whom."
-    lede="Every result on this site is labelled with how strong its evidence is, and who produced it."
+    lede="Every result on this site is labeled with how strong its evidence is, and who produced it."
   >
     <p class="notice"><strong>Most milestones are based on in-house testing. A separate engineering review reproduced a scoped Vision result.</strong></p>
   </PageIntro>
@@ -105,7 +107,7 @@ const EVALUATION_REQUIREMENTS = [
           need:
         </p>
         <ul class="fact-list fact-list-plain">{EVALUATION_REQUIREMENTS.map((item) => <li>{item}</li>)}</ul>
-        <p><a href="/research/visual-and-audio#vision-reproduction">Read the Vision reproduction and its limits</a></p><div class="button-row">
+        <p><a href="/research/vision#vision-reproduction">Read the Vision reproduction and its limits</a></p><div class="button-row">
           <a class="button button-primary" href="/contact?type=validation-partnership">Propose an evaluation</a>
         </div>
       </div>

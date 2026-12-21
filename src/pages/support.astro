@@ -1,85 +1,57 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageIntro from '../components/site/PageIntro.astro';
-import { SUPPORTER_PACK_ACTIONABLE, SUPPORTER_DISCLOSURE, SUPPORTER_REWARD } from '../data/commerce';
-import { COMPANY_NAME } from '../data/company';
+import { CUSTOMER_PORTAL_URL } from '../data/commerce';
+import { COMPANY_NAME, SECURITY_CONTACT_EMAIL } from '../data/company';
+import { CELESTIAL_NAME, COMPATIBILITY_APP_NAME, PARTY_GAME_NAME } from '../data/products';
 
-const NOT_INCLUDED = [
-  'Access to any product, now or later.',
-  'Early or beta software access.',
-  'Equity, shares, voting rights, revenue share, repayment, interest or profit participation.',
-  `Ownership of, or a license to, any ${COMPANY_NAME} intellectual property.`,
-  'Any say in what is built or when.',
-  'A tax deduction.',
-  'A promise that any particular work is finished, or finished by a date.',
+const HELP_TOPICS = [
+  { title: CELESTIAL_NAME, body: 'Celestial is in private development, so there is nothing to install or troubleshoot yet. Questions about it are welcome.', href: '/contact?type=celestial', action: 'Ask about Celestial' },
+  { title: COMPATIBILITY_APP_NAME, body: 'Not publicly released. Ask about it, or about privacy and data handling, through the contact form.', href: '/contact?type=product', action: 'Ask about the app' },
+  { title: PARTY_GAME_NAME, body: 'Adults only. The game is a prototype and is not for sale, so there are no orders to support.', href: '/cordel-play', action: 'About Cordel Play' },
+  { title: 'Privacy requests', body: 'Ask to see, correct or delete information you have sent us.', href: '/contact?type=privacy', action: 'Make a privacy request' },
+  { title: 'Security reports', body: `Found a vulnerability? Report it privately to ${SECURITY_CONTACT_EMAIL}.`, href: '/responsible-disclosure', action: 'Responsible disclosure' },
 ];
 ---
 
 <Layout
-  title={`Founder Supporter Pack | ${COMPANY_NAME}`}
-  description="A planned one-time purchase of digital items from ByteLite LLC. Not on sale. Not a donation, not tax deductible, and it grants no equity, product access or control over development."
+  title={`Help and Support | ${COMPANY_NAME}`}
+  description="Help with ByteLite LLC products, privacy requests, billing and security reports."
   path="/support"
+  breadcrumb={[{ name: 'Help and support', path: '/support' }]}
 >
-  <PageIntro
-    eyebrow="Founder Supporter Pack"
-    heading="Supporter Pack: in preparation, not on sale."
-    lede="A planned one-time purchase of a specific set of digital items, for people who want to support the company before there is a product to buy. The items do not exist in final form yet, so nothing can be bought."
-  />
+  <PageIntro eyebrow="Help and support" heading="How can we help?" lede="Pick the topic closest to your question. Every message is answered personally.">
+    <p class="notice transition-notice">Looking for the Founder Supporter Pack? It now has its own page: <a href="/supporter-pack">Founder Supporter Pack</a>.</p>
+  </PageIntro>
 
   <section class="section">
-    <div class="wrap wrap-narrow prose">
-      <h2>What a supporter would receive.</h2>
-      <ul class="fact-list fact-list-yes">{SUPPORTER_REWARD.map((item) => <li>{item}</li>)}</ul>
-      <p>That list is complete. Anything not on it is not part of the purchase.</p>
-
-      <h2>What a supporter would not receive.</h2>
-      <ul class="fact-list fact-list-no">{NOT_INCLUDED.map((item) => <li>{item}</li>)}</ul>
-
-      <div class="notice notice-caution">
-        <h3>Read this before any purchase.</h3>
-        <p>{SUPPORTER_DISCLOSURE}</p>
-      </div>
-
-      <div class="purchase">
-        {SUPPORTER_PACK_ACTIONABLE ? (
-          <button type="button" class="button button-primary purchase-button" id="buy-supporter">Buy the Founder Supporter Pack</button>
-        ) : (
-          <button type="button" class="button purchase-button" disabled aria-describedby="purchase-reason">Not on sale</button>
+    <div class="wrap">
+      <ul class="help-grid">
+        {HELP_TOPICS.map((topic) => (
+          <li class="help-item">
+            <h2>{topic.title}</h2>
+            <p>{topic.body}</p>
+            <a class="text-link" href={topic.href}>{topic.action} <span aria-hidden="true">&rarr;</span></a>
+          </li>
+        ))}
+        {CUSTOMER_PORTAL_URL && (
+          <li class="help-item">
+            <h2>Billing</h2>
+            <p>Manage an existing billing relationship.</p>
+            <a class="text-link" href="/billing">Billing <span aria-hidden="true">&rarr;</span></a>
+          </li>
         )}
-        <p class="small-print" id="purchase-reason">
-          {SUPPORTER_PACK_ACTIONABLE
-            ? 'Payment is handled by Stripe on its own hosted page.'
-            : 'The reward files and minimum amount are not final, and the purchase terms are not published. The server refuses this purchase until they are.'}
-        </p>
-        <p class="form-status" role="status" id="purchase-status"></p>
-      </div>
+      </ul>
+      <p class="small-print anything-else">Anything else? <a href="/contact">Send a general question</a>.</p>
     </div>
   </section>
 </Layout>
 
-<script>
-  const purchaseButton = document.getElementById('buy-supporter') as HTMLButtonElement | null;
-  const purchaseStatus = document.getElementById('purchase-status');
-  purchaseButton?.addEventListener('click', async () => {
-    purchaseButton.disabled = true;
-    if (purchaseStatus) purchaseStatus.textContent = 'Opening secure checkout...';
-    try {
-      const response = await fetch('/api/checkout', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ planKey: 'founder-supporter-pack' }),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.url) throw new Error(result.error || 'Checkout could not be started.');
-      window.location.assign(result.url);
-    } catch (error) {
-      if (purchaseStatus) purchaseStatus.textContent = error instanceof Error ? error.message : 'Checkout could not be started.';
-      purchaseButton.disabled = false;
-    }
-  });
-</script>
-
 <style>
-  .purchase { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
-  .purchase-button { width: 100%; }
+  .transition-notice { max-width: 44rem; }
+  .help-grid { list-style: none; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .help-item { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
+  .help-item h2 { font-size: var(--text-lg); font-family: var(--font-text); font-weight: 700; }
+  .help-item p { color: var(--color-ink-muted); font-size: var(--text-sm); }
+  .anything-else { margin-top: var(--space-5); }
 </style>

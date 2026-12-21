@@ -20,6 +20,7 @@ const anyCardActionable = founderCards.some((card) => card.actionable);
   title={`Founder Access | ${COMPANY_NAME}`}
   description="The planned founder benefit for ByteLite LLC products. Founder reservations are not open, and nothing is charged."
   path="/founder-access"
+  breadcrumb={[{ name: 'Products', path: '/products' }, { name: 'Founder access', path: '/founder-access' }]}
 >
   <PageIntro
     eyebrow="Founder access"

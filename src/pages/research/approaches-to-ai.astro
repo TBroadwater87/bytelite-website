@@ -17,12 +17,15 @@ const COLUMN_LABELS = {
   title={`Approaches to AI | ${COMPANY_NAME}`}
   description="An educational, sourced comparison between mainstream AI approaches and ByteLite LLC's governed machine cognition research. Differences in priorities, not performance claims."
   path="/research/approaches-to-ai"
+  breadcrumb={[{ name: 'Research', path: '/research' }, { name: 'Approaches to AI', path: '/research/approaches-to-ai' }]}
+  socialImage={{ path: '/og/approaches.jpg', widthPx: 1200, heightPx: 630, alt: 'Approaches to AI, compared with sources.' }}
 >
   <PageIntro
     eyebrow="Approaches to AI"
     heading="A different bet from mainstream AI."
     lede="Where this research differs from generative AI, and where it does not, with published sources for every comparison."
-    art={{ classification: 'Conceptual illustration', src: '/art/ai-approaches-comparison.webp', alt: 'A blue layered network on the left and a violet lattice of cubes on the right, divided by a line of light.', width: 1672, height: 941, caption: 'Two different architectures, side by side. It says nothing about accuracy or performance.' }}
+    motif="network"
+    motifLabel="Decorative illustration of connected points."
   />
 
   <section class="section" aria-labelledby="summary-heading">
@@ -32,7 +35,7 @@ const COLUMN_LABELS = {
         <h2 id="summary-heading">Breadth today, versus traceability by design.</h2>
         <p class="lede">
           Mainstream generative AI is broad, capable and widely used. This research gives up that breadth for now
-          to design for traceable answers, visible gaps and governed behaviour.
+          to design for traceable answers, visible gaps and governed behavior.
         </p>
       </div>
       <ul class="contrast-grid">
@@ -58,6 +61,8 @@ const COLUMN_LABELS = {
         <p class="eyebrow">Comparison</p>
         <h2 id="comparison-heading">Topic by topic.</h2>
       </div>
+      <details class="more comparison-details">
+      <summary>Show the full comparison, topic by topic</summary>
       <table class="data-table data-table-stacked comparison">
         <caption>Mainstream approaches compared with the ByteLite LLC cognition research. Numbers in brackets refer to the sources below.</caption>
         <thead>
@@ -90,6 +95,7 @@ const COLUMN_LABELS = {
           ))}
         </tbody>
       </table>
+      </details>
     </div>
   </section>
 

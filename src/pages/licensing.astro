@@ -36,12 +36,15 @@ const PARTNERSHIP_ROUTES = [
   title={`Licensing and Partnerships | ${COMPANY_NAME}`}
   description="Proposed commercial models and partnership routes for ByteLite LLC. Nothing is available to license or buy today."
   path="/licensing"
+  breadcrumb={[{ name: 'Partnerships', path: '/partnerships' }, { name: 'Licensing', path: '/licensing' }]}
+  socialImage={{ path: '/og/partnerships.jpg', widthPx: 1200, heightPx: 630, alt: 'Work with ByteLite LLC.' }}
 >
   <PageIntro
     eyebrow="Licensing and partnerships"
     heading="Proposed commercial models, and how to work together."
     lede="Nothing is available to license or buy today. This page describes the commercial models the company proposes to use once a technology has measured, validated results, and the ways to work with the company now."
-    art={{ classification: 'Conceptual illustration', src: '/art/licensing-possible-setting.webp', alt: 'Rows of data-centre racks with streams of blue light running between them.', width: 1672, height: 941, caption: 'A possible future setting. It is not a deployed system, a customer or a measured saving.' }}
+    motif="lattice"
+    motifLabel="Decorative illustration of ordered points."
   />
 
   <section class="section" aria-labelledby="models-heading">
@@ -101,7 +104,7 @@ const PARTNERSHIP_ROUTES = [
     <div class="wrap prose">
       <h2 id="boundaries-heading">Boundaries.</h2>
       <ul class="fact-list fact-list-plain">
-        <li>No technology described on this website is available to license, and none is production qualified.</li>
+        <li>No technology described on this website is available to license, and none is production validated.</li>
         <li>No price, savings figure or return is promised anywhere on this website.</li>
         <li>Nothing on this website is an offer of securities or an investment opportunity.</li>
         <li>Any license would require a separate written agreement.</li>

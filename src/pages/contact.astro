@@ -1,118 +1,119 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PageIntro from '../components/site/PageIntro.astro';
 import { COMPANY_NAME, COMPANY_LOCATION } from '../data/company';
 import { MAX_FIELD_LEN, MAX_MESSAGE_LEN } from '../../api/_lib/contact-core';
 
-const INQUIRY_OPTIONS = [
-  { value: 'general', label: 'General inquiry or product question' },
-  { value: 'validation-partnership', label: 'Independent evaluation proposal' },
-  { value: 'technology-partnership', label: 'Research or technology partnership' },
-  { value: 'licensing', label: 'Licensing' },
-  { value: 'investor', label: 'Business or investor inquiry' },
-  { value: 'privacy-request', label: 'Privacy request' },
+/**
+ * Topics shown to visitors. Each maps onto an inquiry type the existing contact function already
+ * accepts, so the backend is unchanged. The chosen topic is also written at the top of the message.
+ */
+const TOPICS = [
+  { value: 'general', label: 'General question', inquiryType: 'general', hint: '', organization: false },
+  { value: 'product', label: 'A product', inquiryType: 'general', hint: 'Name the product you are asking about.', organization: false },
+  { value: 'celestial', label: 'ByteLite Celestial', inquiryType: 'general', hint: 'Celestial is in private development. Nothing is sold or reserved here.', organization: false },
+  { value: 'evaluation', label: 'Evaluate a research result', inquiryType: 'validation-partnership', hint: 'Say which published result you would like to test, and how.', organization: true },
+  { value: 'collaboration', label: 'Research collaboration', inquiryType: 'technology-partnership', hint: 'Describe the problem you would like to work on together.', organization: true },
+  { value: 'funding', label: 'Funding or grants', inquiryType: 'investor', hint: 'General inquiries only. This website does not offer or sell securities.', organization: true },
+  { value: 'business', label: 'Business or integration', inquiryType: 'technology-partnership', hint: 'Describe the business idea or integration you have in mind.', organization: true },
+  { value: 'licensing', label: 'Licensing', inquiryType: 'licensing', hint: 'Nothing is available to license today. Describe the workload you have in mind.', organization: true },
+  { value: 'privacy', label: 'Privacy request', inquiryType: 'privacy-request', hint: 'Say whether you want to access, correct or delete information.', organization: false },
 ] as const;
+
+/** Older links used the backend values directly. They still preselect the right topic. */
+const LEGACY_TYPE_ALIASES: Record<string, string> = {
+  'validation-partnership': 'evaluation',
+  'technology-partnership': 'collaboration',
+  investor: 'funding',
+  'privacy-request': 'privacy',
+};
 ---
 
 <Layout
   title={`Contact | ${COMPANY_NAME}`}
-  description="Contact ByteLite LLC about independent evaluation, research partnerships, licensing, business inquiries or privacy requests."
+  description="Contact ByteLite LLC about products, ByteLite Celestial, research evaluation, collaboration, funding, business, licensing or privacy."
   path="/contact"
+  socialImage={{ path: '/og/contact.jpg', widthPx: 1200, heightPx: 630, alt: 'Contact ByteLite LLC.' }}
+  breadcrumb={[{ name: 'Contact', path: '/contact' }]}
 >
-  <PageIntro
-    eyebrow="Contact"
-    heading={`Contact ${COMPANY_NAME}.`}
-    lede="Messages reach the company directly. Evidence that something on this site is wrong is as welcome as any other message."
-    art={{ classification: 'Conceptual illustration', src: '/art/partnerships.webp', alt: 'Two separate glowing structures linked by fine lines rising from a shared base.', width: 1536, height: 1024, caption: 'An abstract idea of working together. No partnership is implied.' }}
-  >
-    <a class="button button-primary contact-jump" href="#contact-form">Go to the form</a>
-  </PageIntro>
-
-  <section class="section">
+  <section class="contact-hero">
     <div class="wrap contact-layout">
-      <form class="form-grid contact-form" id="contact-form" novalidate>
-        <p class="small-print">Fields marked <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required.</p>
+      <div class="contact-intro">
+        <p class="eyebrow">Contact</p>
+        <h1>Talk to ByteLite.</h1>
+        <p class="lede">Messages go straight to the founder and are answered personally. Evidence that something on this site is wrong is as welcome as any other message.</p>
+        <dl class="contact-facts">
+          <div><dt>Security reports</dt><dd><a href="/responsible-disclosure">Responsible disclosure</a></dd></div>
+          <div><dt>Help with a product</dt><dd><a href="/support">Help and support</a></dd></div>
+          <div><dt>Location</dt><dd>{COMPANY_LOCATION}</dd></div>
+        </dl>
+      </div>
+
+      <form class="form-grid contact-form panel" id="contact-form" novalidate data-topics={JSON.stringify(TOPICS)} data-aliases={JSON.stringify(LEGACY_TYPE_ALIASES)}>
+        <p class="small-print">All fields are required unless marked optional.</p>
         <div class="form-field">
-          <label for="contact-name">Name <span class="required-mark" aria-hidden="true">*</span></label>
-          <input type="text" id="contact-name" name="name" required maxlength={MAX_FIELD_LEN} autocomplete="name" />
-        </div>
-        <div class="form-field">
-          <label for="contact-email">Email <span class="required-mark" aria-hidden="true">*</span></label>
-          <input type="email" id="contact-email" name="email" required maxlength={MAX_FIELD_LEN} autocomplete="email" />
-        </div>
-        <div class="form-field">
-          <label for="contact-inquiry-type">Inquiry type <span class="required-mark" aria-hidden="true">*</span></label>
-          <select id="contact-inquiry-type" name="inquiryType" required aria-describedby="contact-inquiry-hint">
-            <option value="">Choose an inquiry type</option>
-            {INQUIRY_OPTIONS.map((option) => <option value={option.value}>{option.label}</option>)}
+          <label for="contact-topic">What is this about?</label>
+          <select id="contact-topic" name="topic" required aria-describedby="contact-topic-hint">
+            <option value="">Choose a topic</option>
+            {TOPICS.map((topic) => <option value={topic.value}>{topic.label}</option>)}
           </select>
-          <p class="form-hint" id="contact-inquiry-hint" data-inquiry-hint></p>
+          <p class="form-hint" id="contact-topic-hint" data-inquiry-hint data-topic-hint></p>
+        </div>
+        <div class="form-pair">
+          <div class="form-field">
+            <label for="contact-name">Name</label>
+            <input type="text" id="contact-name" name="name" required maxlength={MAX_FIELD_LEN} autocomplete="name" />
+          </div>
+          <div class="form-field">
+            <label for="contact-email">Email</label>
+            <input type="email" id="contact-email" name="email" required maxlength={MAX_FIELD_LEN} autocomplete="email" />
+          </div>
         </div>
         <div class="form-field" id="contact-organization-field" hidden>
           <label for="contact-organization">Organization <span class="form-hint">(optional)</span></label>
           <input type="text" id="contact-organization" name="organization" maxlength={MAX_FIELD_LEN} autocomplete="organization" disabled />
         </div>
         <div class="form-field">
-          <label for="contact-message">Message <span class="required-mark" aria-hidden="true">*</span></label>
-          <textarea id="contact-message" name="message" required maxlength={MAX_MESSAGE_LEN} rows="7"></textarea>
+          <label for="contact-message">Message</label>
+          <textarea id="contact-message" name="message" required maxlength={MAX_MESSAGE_LEN - 64} rows="6"></textarea>
+        </div>
+        <div class="contact-trap" aria-hidden="true">
+          <label for="contact-website">Leave this field empty</label>
+          <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" />
         </div>
         <label class="form-checkbox">
           <input type="checkbox" id="contact-consent" name="consent" required />
-          <span>I agree that {COMPANY_NAME} may reply to me by email about this message. <span class="required-mark" aria-hidden="true">*</span></span>
+          <span>{COMPANY_NAME} may reply to me by email about this message.</span>
         </label>
-        <p class="small-print">
-          Sending a message does not create any agreement, partnership or investment opportunity, and no
-          payment is collected here. How messages are handled is described in the
-          <a href="/privacy">privacy policy</a>.
-        </p>
-        <button type="submit" class="button button-primary">Send message</button>
+        <p class="small-print">Sending a message creates no agreement or obligation, and no payment is collected here. See the <a href="/privacy">privacy policy</a>.</p>
+        <noscript><p class="small-print">This form needs JavaScript to send. Nothing is sent without it.</p></noscript>
+        <button type="submit" class="button button-primary" disabled data-needs-script>Send message</button>
         <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
       </form>
-
-      <aside class="contact-aside" aria-label="About contacting the company">
-        <div class="panel">
-          <h2 class="aside-heading">What to expect</h2>
-          <p>{COMPANY_NAME} is a small, founder-led company. Messages are read and answered personally, and response times vary.</p>
-        </div>
-        <div class="panel">
-          <h2 class="aside-heading">Independent evaluation</h2>
-          <p>Name the specific claim you want to test. Evaluations never require disclosure of proprietary methods.</p>
-        </div>
-        <div class="panel">
-          <h2 class="aside-heading">Security reports</h2>
-          <p>See the <a href="/responsible-disclosure">responsible disclosure policy</a>.</p>
-        </div>
-        <div class="panel">
-          <h2 class="aside-heading">Location</h2>
-          <p>{COMPANY_NAME}<br />{COMPANY_LOCATION}</p>
-        </div>
-      </aside>
     </div>
   </section>
 </Layout>
 
 <script>
-  const INQUIRY_DETAILS: Record<string, { hint: string; asksForOrganization: boolean }> = {
-    general: { hint: '', asksForOrganization: false },
-    'validation-partnership': { hint: 'Say which published claim you would like to evaluate and how.', asksForOrganization: true },
-    'technology-partnership': { hint: 'Describe the collaboration you have in mind.', asksForOrganization: true },
-    licensing: { hint: 'Nothing is available to license today. Describe the workload you have in mind.', asksForOrganization: true },
-    investor: { hint: 'General inquiries only. This website does not offer or sell securities.', asksForOrganization: true },
-    'privacy-request': { hint: 'Say whether you want to access, correct or delete information.', asksForOrganization: false },
-  };
-
+  type Topic = { value: string; label: string; inquiryType: string; hint: string; organization: boolean };
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  const inquirySelect = document.getElementById('contact-inquiry-type') as HTMLSelectElement | null;
-  const inquiryHint = document.querySelector<HTMLElement>('[data-inquiry-hint]');
+  const topics: Topic[] = JSON.parse(form?.dataset.topics ?? '[]');
+  const aliases: Record<string, string> = JSON.parse(form?.dataset.aliases ?? '{}');
+  const topicSelect = document.getElementById('contact-topic') as HTMLSelectElement | null;
+  const topicHint = document.querySelector<HTMLElement>('[data-topic-hint]');
   const organizationField = document.getElementById('contact-organization-field');
   const organizationInput = document.getElementById('contact-organization') as HTMLInputElement | null;
+  const trap = document.getElementById('contact-website') as HTMLInputElement | null;
   const contactStatus = document.getElementById('contact-status');
   const NOT_SENT_MESSAGE = 'Your message was not sent. Nothing was stored, so please try again.';
 
-  function showHintAndOrganizationFieldForInquiryType(inquiryType: string) {
-    const details = INQUIRY_DETAILS[inquiryType];
-    if (inquiryHint) inquiryHint.textContent = details?.hint ?? '';
-    const showOrganization = details?.asksForOrganization ?? false;
+  function topicFor(value: string): Topic | undefined {
+    return topics.find((topic) => topic.value === value);
+  }
+
+  function showTopicDetails(value: string) {
+    const topic = topicFor(value);
+    if (topicHint) topicHint.textContent = topic?.hint ?? '';
+    const showOrganization = topic?.organization ?? false;
     if (organizationField) organizationField.hidden = !showOrganization;
     if (organizationInput) {
       organizationInput.disabled = !showOrganization;
@@ -120,12 +121,12 @@ const INQUIRY_OPTIONS = [
     }
   }
 
-  const requestedInquiryType = new URLSearchParams(window.location.search).get('type');
-  if (inquirySelect && requestedInquiryType && INQUIRY_DETAILS[requestedInquiryType]) {
-    inquirySelect.value = requestedInquiryType;
-  }
-  showHintAndOrganizationFieldForInquiryType(inquirySelect?.value ?? '');
-  inquirySelect?.addEventListener('change', () => showHintAndOrganizationFieldForInquiryType(inquirySelect.value));
+  const requested = new URLSearchParams(window.location.search).get('type') ?? '';
+  const requestedTopic = topicFor(requested) ? requested : aliases[requested];
+  if (topicSelect && requestedTopic && topicFor(requestedTopic)) topicSelect.value = requestedTopic;
+  showTopicDetails(topicSelect?.value ?? '');
+  topicSelect?.addEventListener('change', () => showTopicDetails(topicSelect.value));
+  form?.querySelector<HTMLButtonElement>('[data-needs-script]')?.removeAttribute('disabled');
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -134,6 +135,16 @@ const INQUIRY_OPTIONS = [
       return;
     }
     const formData = new FormData(form);
+    const topic = topicFor(String(formData.get('topic') ?? ''));
+    if (!topic) {
+      topicSelect?.focus();
+      return;
+    }
+    if (trap && trap.value.trim() !== '') {
+      if (contactStatus) contactStatus.textContent = 'Message sent.';
+      form.reset();
+      return;
+    }
     const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submitButton) submitButton.disabled = true;
     if (contactStatus) contactStatus.textContent = 'Sending...';
@@ -144,18 +155,17 @@ const INQUIRY_OPTIONS = [
         body: JSON.stringify({
           name: formData.get('name'),
           email: formData.get('email'),
-          inquiryType: formData.get('inquiryType'),
-          message: formData.get('message'),
+          inquiryType: topic.inquiryType,
+          message: `[Topic: ${topic.label}]\n\n${String(formData.get('message') ?? '')}`,
           organization: formData.get('organization') || '',
         }),
       });
       const result = await response.json().catch(() => ({}));
-      const contactFunctionAbsentFromDeployment = response.status === 404;
-      if (contactFunctionAbsentFromDeployment) throw new Error(NOT_SENT_MESSAGE);
+      if (response.status === 404) throw new Error(NOT_SENT_MESSAGE);
       if (!response.ok) throw new Error(result.error || NOT_SENT_MESSAGE);
-      if (contactStatus) contactStatus.textContent = 'Message sent. This confirms it was sent, not that any request has been accepted.';
+      if (contactStatus) contactStatus.textContent = 'Message sent. You will get a personal reply by email.';
       form.reset();
-      showHintAndOrganizationFieldForInquiryType('');
+      showTopicDetails('');
     } catch (error) {
       if (contactStatus) contactStatus.textContent = error instanceof Error ? error.message : NOT_SENT_MESSAGE;
     } finally {
@@ -165,13 +175,16 @@ const INQUIRY_OPTIONS = [
 </script>
 
 <style>
-  .contact-jump { justify-self: start; }
-  @media (min-width: 48rem) { .contact-jump { display: none; } }
-  @media (max-width: 47.99rem) { :global(.page-intro .art-figure img) { max-width: 11rem; } }
-  .contact-layout { display: grid; gap: var(--space-7); grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 60rem) { .contact-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
-  .contact-form { max-width: 40rem; }
-  .contact-aside { display: grid; gap: var(--space-4); align-content: start; }
-  .contact-aside .panel { display: grid; gap: var(--space-2); }
-  .aside-heading { font-family: var(--font-text); font-size: var(--text-base); font-weight: 600; }
+  .contact-hero { padding-block: var(--space-7) var(--space-8); background: radial-gradient(50rem 30rem at 90% 0%, rgb(47 208 220 / 9%), transparent 60%), var(--color-obsidian); }
+  .contact-layout { display: grid; gap: var(--space-6); align-items: start; }
+  @media (min-width: 60rem) { .contact-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+  .contact-intro { display: grid; gap: var(--space-4); }
+  .contact-intro h1 { font-size: clamp(2.2rem, 1.4rem + 3.4vw, 3.8rem); letter-spacing: -0.03em; }
+  .contact-facts { display: grid; gap: var(--space-3); margin: var(--space-3) 0 0; }
+  .contact-facts dt { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-subtle); }
+  .contact-facts dd { margin: 0; }
+  .contact-form { padding: var(--space-5); }
+  .form-pair { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .contact-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  @media (max-width: 59.99rem) { .contact-intro .contact-facts { display: none; } .contact-hero { padding-block: var(--space-5) var(--space-7); } }
 </style>

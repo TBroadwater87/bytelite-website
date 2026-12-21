@@ -1,0 +1,59 @@
+---
+/**
+ * Shows what "exact" means: text becomes bytes (written as 8-bit bitstrings), and the bytes are
+ * turned back into text. It uses the browser's standard UTF-8 encoder. It does not shrink anything
+ * and has nothing to do with ByteLite's representation method.
+ */
+const SAMPLE = 'Helena, MT';
+const sampleBytes = Array.from(new TextEncoder().encode(SAMPLE), (byte) => byte.toString(2).padStart(8, '0'));
+---
+
+<div class="round-trip" data-round-trip>
+  <div class="form-field">
+    <label for="round-trip-input">Type something</label>
+    <input id="round-trip-input" type="text" maxlength="40" value={SAMPLE} autocomplete="off" spellcheck="false" data-round-trip-input />
+  </div>
+  <div class="round-trip-stage">
+    <p class="round-trip-label">As bytes, written in binary</p>
+    <p class="round-trip-bits mono" data-round-trip-bits>{sampleBytes.join(' ')}</p>
+  </div>
+  <div class="round-trip-stage">
+    <p class="round-trip-label">Rebuilt from those bytes</p>
+    <p class="round-trip-rebuilt" data-round-trip-rebuilt>{SAMPLE}</p>
+  </div>
+  <dl class="round-trip-accounting" aria-live="polite">
+    <div><dt>Bytes in</dt><dd data-round-trip-in>{sampleBytes.length}</dd></div>
+    <div><dt>Bytes out</dt><dd data-round-trip-out>{sampleBytes.length}</dd></div>
+    <div><dt>Identical, byte for byte</dt><dd data-round-trip-match>Yes</dd></div>
+  </dl>
+  <p class="illustration-label">Browser illustration of the standard UTF-8 round trip. It shows what an exact rebuild means. It does not make anything smaller and does not use any ByteLite method.</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-round-trip]')) {
+    const input = root.querySelector<HTMLInputElement>('[data-round-trip-input]');
+    const set = (selector: string, text: string) => { const element = root.querySelector(selector); if (element) element.textContent = text; };
+    input?.addEventListener('input', () => {
+      const bytes = new TextEncoder().encode(input.value);
+      const rebuilt = new TextDecoder().decode(bytes);
+      const again = new TextEncoder().encode(rebuilt);
+      const identical = again.length === bytes.length && again.every((byte, index) => byte === bytes[index]);
+      set('[data-round-trip-bits]', Array.from(bytes, (byte) => byte.toString(2).padStart(8, '0')).join(' ') || '(empty)');
+      set('[data-round-trip-rebuilt]', rebuilt || '(empty)');
+      set('[data-round-trip-in]', String(bytes.length));
+      set('[data-round-trip-out]', String(again.length));
+      set('[data-round-trip-match]', identical ? 'Yes' : 'No');
+    });
+  }
+</script>
+
+<style>
+  .round-trip { display: grid; gap: var(--space-4); }
+  .round-trip-stage { display: grid; gap: var(--space-1); padding: var(--space-4); background: var(--color-surface-sunken); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+  .round-trip-label { font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-ink-subtle); }
+  .round-trip-bits { color: var(--color-emerald); font-size: var(--text-sm); line-height: 1.8; word-spacing: 0.4em; overflow-wrap: anywhere; }
+  .round-trip-rebuilt { font-size: var(--text-lg); color: var(--color-ink); overflow-wrap: anywhere; }
+  .round-trip-accounting { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; }
+  .round-trip-accounting dt { font-size: var(--text-xs); color: var(--color-ink-subtle); }
+  .round-trip-accounting dd { margin: 0; font-size: var(--text-xl); font-weight: 700; color: var(--color-ink); }
+</style>

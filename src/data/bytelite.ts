@@ -68,7 +68,7 @@ export const WHAT_IT_IS_NOT: readonly BoundaryStatement[] = [
   },
   {
     id: 'qualified',
-    headline: 'Not independently validated or production qualified',
+    headline: 'Not externally evaluated or production validated',
     body: 'Those gates are open. Nothing on this site presents them as complete.',
   },
 ];
