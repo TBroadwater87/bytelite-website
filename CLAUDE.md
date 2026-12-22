@@ -16,7 +16,7 @@ file here, including this one, commit messages, tests and documentation.
 ## 0. WHAT THIS REPOSITORY IS
 
 The public website of **ByteLite LLC**, an independent computing research and development
-company, served at `https://www.thebytelite.com`. Astro 5 static build, TypeScript strict mode,
+company, served at `https://www.thebytelite.com`. Astro 7 static build, TypeScript strict mode,
 Vercel Functions in `api/` for contact and the (disabled) commerce surface.
 
 Rewritten 2026-10-20 by owner directive from a ByteLite-only site into a company website. The
@@ -426,6 +426,10 @@ path is reachable or whether the new major breaks the site. Fix in this order: p
 direct-dependency bump that lifts the transitive package, a narrowly justified `overrides` entry,
 and only then a major migration. Every `overrides` entry needs a documented reason and a stated
 condition for removing it again.
+
+The only current `overrides` entry is `css-what`: `svgo`, which Astro installs, still asks for the
+older 7.x line, and the parser fixes exist only from 8.1.0. Remove the entry when `svgo` itself asks
+for 8.1.0 or later. (`sharp` no longer needs an entry: Astro 7.5.2 asks for the fixed 0.35.4 itself.)
 
 **Dependency changes require the full matrix in section 9**, ending with `npm ci` from a clean
 state so the lockfile is proven self-consistent. Never hand-edit `package-lock.json`. Never swap
