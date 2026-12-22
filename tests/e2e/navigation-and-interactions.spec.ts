@@ -175,28 +175,64 @@ test.describe('Contact form', () => {
     expect(contactRequests).toBe(0);
   });
 
-  test('a filled spam trap sends nothing', async ({ page }) => {
+  test('a filled spam trap sends nothing, says so, keeps the message and lets a second try through', async ({ page }) => {
     let contactRequests = 0;
     await page.route('**/api/contact', (route) => {
       contactRequests += 1;
-      return route.fulfill({ status: 500 });
+      return route.fulfill({ status: 202, contentType: 'application/json', body: '{"status":"sent"}' });
     });
     await page.goto('/contact?type=general');
     await page.locator('#contact-name').fill('Test Reviewer');
     await page.locator('#contact-email').fill('reviewer@example.com');
     await page.locator('#contact-message').fill('A message used only by the automated interface test.');
-    await page.locator('#contact-website').evaluate((element) => { (element as HTMLInputElement).value = 'spam'; });
+    await page.locator('.contact-trap input').evaluate((element) => { (element as HTMLInputElement).value = 'spam'; });
     await page.locator('#contact-consent').check();
     await page.locator('button[type="submit"]').click();
+    await expect(page.locator('#contact-status')).toHaveText('Your message was not sent. Nothing was stored, so please try again.');
     expect(contactRequests).toBe(0);
+    await expect(page.locator('#contact-name')).toHaveValue('Test Reviewer');
+    await expect(page.locator('#contact-message')).toHaveValue('A message used only by the automated interface test.');
+    await page.locator('button[type="submit"]').click();
+    await expect(page.locator('#contact-status')).toHaveText('Message sent. You will get a personal reply by email.');
+    expect(contactRequests).toBe(1);
   });
+
+  test('the spam trap has no name that form-filling tools recognise', async ({ page }) => {
+    await page.goto('/contact');
+    const trap = page.locator('.contact-trap input');
+    await expect(trap).toHaveAttribute('name', 'leave-empty');
+    await expect(trap).toHaveAttribute('autocomplete', 'off');
+    await expect(trap).toHaveAttribute('tabindex', '-1');
+  });
+
+  for (const answer of [
+    { what: 'an ordinary web page', status: 200, contentType: 'text/html', body: '<!doctype html><title>Home</title>' },
+    { what: 'a 200 that says sent', status: 200, contentType: 'application/json', body: '{"status":"sent"}' },
+    { what: 'a 202 that does not say sent', status: 202, contentType: 'application/json', body: '{}' },
+    { what: 'a 202 with an empty JSON value', status: 202, contentType: 'application/json', body: 'null' },
+  ]) {
+    test(`${answer.what} is not reported as sent`, async ({ page }) => {
+      await page.route('**/api/contact', (route) =>
+        route.fulfill({ status: answer.status, contentType: answer.contentType, body: answer.body }),
+      );
+      await page.goto('/contact?type=general');
+      await page.locator('#contact-name').fill('Test Reviewer');
+      await page.locator('#contact-email').fill('reviewer@example.com');
+      await page.locator('#contact-message').fill('A message used only by the automated interface test.');
+      await page.locator('#contact-consent').check();
+      await page.locator('button[type="submit"]').click();
+      await expect(page.locator('#contact-status')).toHaveText('The website could not confirm that your message was sent. Please try again.');
+      await expect(page.locator('#contact-message')).toHaveValue('A message used only by the automated interface test.');
+      await expect(page.locator('button[type="submit"]')).toBeEnabled();
+    });
+  }
 
   test('a valid submission sends only the server contract fields with a mapped inquiry type', async ({ page }) => {
     let submittedBody: Record<string, unknown> = {};
     await page.route('**/api/contact', async (route) => {
       submittedBody = JSON.parse(route.request().postData() ?? '{}');
       expect(route.request().headers()['content-type']).toBe('application/json');
-      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+      await route.fulfill({ status: 202, contentType: 'application/json', body: '{"status":"sent"}' });
     });
     await page.goto('/contact?type=funding');
     await page.locator('#contact-name').fill('Test Reviewer');
