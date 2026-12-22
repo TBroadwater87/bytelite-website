@@ -24,7 +24,7 @@ same thing.
 
 ## Technology
 
-- [Astro 5](https://astro.build) - static build, no adapter, no SSR
+- [Astro 7](https://astro.build) - static build, no adapter, no SSR
 - TypeScript, strict mode
 - [Vitest](https://vitest.dev) unit tests, [Playwright](https://playwright.dev) E2E across 5 browser engines
 - ESLint + Prettier
